@@ -103,12 +103,37 @@ erDiagram
 
 ## Getting started
 
-_TODO: prerequisites, install, environment variables, migrate, seed, run._
+### Prerequisites
 
-```bash
-# Node version is in .nvmrc
-cp .env.example .env   # then fill in the values
-```
+- Node.js 24 (see `.nvmrc`; with nvm: `nvm use`)
+- A free [Neon](https://neon.tech) PostgreSQL project
+
+### Setup
+
+1. Install dependencies:
+
+   ```bash
+   npm install
+   ```
+
+2. Copy the example environment file:
+
+   ```bash
+   cp .env.example .env
+   ```
+
+3. Fill in `.env`:
+   - `DATABASE_URL`: the Neon **pooled** connection string (host contains `-pooler`), used by the app
+   - `DIRECT_URL`: the Neon **direct** connection string, used by Prisma for migrations
+   - `JWT_SECRET`: a long random value, for example from `openssl rand -base64 32`
+
+4. Start the development server:
+
+   ```bash
+   npm run dev
+   ```
+
+   Open http://localhost:3000.
 
 ## Project structure
 
