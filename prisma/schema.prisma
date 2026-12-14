@@ -11,3 +11,86 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+enum ShipmentStatus {
+  PENDING
+  PICKED_UP
+  IN_TRANSIT
+  DELIVERED
+  CANCELLED
+}
+
+enum PaymentMethod {
+  CASH
+  CARD
+  TRANSFER
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  name         String
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+}
+
+model Area {
+  id          Int        @id @default(autoincrement())
+  name        String     @unique
+  city        String
+  deliveryFee Decimal    @db.Decimal(10, 2)
+  isActive    Boolean    @default(true)
+  createdAt   DateTime   @default(now())
+  customers   Customer[]
+  shipments   Shipment[]
+}
+
+model Customer {
+  id        Int        @id @default(autoincrement())
+  name      String
+  phone     String     @unique
+  email     String?
+  address   String
+  areaId    Int
+  area      Area       @relation(fields: [areaId], references: [id], onDelete: Restrict)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  shipments Shipment[]
+}
+
+model Shipment {
+  id            Int             @id @default(autoincrement())
+  number        Int             @unique @default(autoincrement())
+  customerId    Int
+  customer      Customer        @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  areaId        Int
+  area          Area            @relation(fields: [areaId], references: [id], onDelete: Restrict)
+  description   String
+  weightKg      Decimal         @db.Decimal(6, 2)
+  price         Decimal         @db.Decimal(10, 2)
+  status        ShipmentStatus  @default(PENDING)
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+  statusHistory StatusHistory[]
+  payments      Payment[]
+}
+
+model StatusHistory {
+  id         Int            @id @default(autoincrement())
+  shipmentId Int
+  shipment   Shipment       @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+  status     ShipmentStatus
+  reason     String?
+  changedAt  DateTime       @default(now())
+}
+
+model Payment {
+  id         Int           @id @default(autoincrement())
+  shipmentId Int
+  shipment   Shipment      @relation(fields: [shipmentId], references: [id], onDelete: Restrict)
+  amount     Decimal       @db.Decimal(10, 2)
+  method     PaymentMethod
+  paidAt     DateTime      @default(now())
+  note       String?
+  createdAt  DateTime      @default(now())
+}
