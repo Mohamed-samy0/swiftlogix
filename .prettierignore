@@ -5,3 +5,6 @@ build
 coverage
 package-lock.json
 src/generated
+docs
+.github
+*.md
