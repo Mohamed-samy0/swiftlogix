@@ -1,0 +1,25 @@
+## Tech decisions
+
+| Area | Choice | Why I chose it |
+| --- | --- | --- |
+| Framework | Next.js (App Router) | React plus file-based routing, server rendering and API routes in one project. The App Router gives me server components and nested layouts. |
+| Language | TypeScript (strict) | Catches mistakes before runtime and works well with Prisma and zod, which generate types for me. |
+| Backend | Next.js Route Handlers | One codebase and one deploy, shared validation code, no CORS. Trade-off: the API is tied to the frontend and runs serverless on Vercel. |
+| Database | PostgreSQL | My data is relational (area → customer → shipment → payment). I get foreign keys, transactions and GROUP BY for reports. |
+| ORM | Prisma | Schema in one file, migrations, a typed client, and parameterized queries that protect against SQL injection. |
+| Passwords | bcrypt | Passwords are hashed one-way with a salt and a slow cost factor, so a leaked database doesn't expose them. |
+| Auth | JWT in an httpOnly cookie | Stateless login. JavaScript in the browser can't read the cookie, which protects the token from XSS. |
+| Validation | zod on the server | I never trust the frontend: anyone can call the API with Postman. Frontend checks are only for user experience. |
+| UI | Tailwind CSS + shadcn/ui | shadcn copies the component code into my project, so I own and customize it. Built on Radix, so it's accessible. |
+| Charts | shadcn Charts (Recharts) | Charts use the same theme colors as the rest of the app, with no extra styling work. |
+| Data fetching | fetch + a small `useAsync` hook | I want to understand loading, errors and refetching myself before adding React Query. |
+| Testing | Vitest + Postman | Vitest for fast unit tests of pure logic (status transitions, payment status). Postman for the API: status codes, auth and business rules. |
+| Database hosting | Neon | Hosted PostgreSQL for development and production, so I don't install anything locally. I use a `dev` branch while coding and `main` for production. |
+| Hosting | Vercel | Deploys from GitHub on every push, and it can reach Neon over the internet. |
+
+### Not using (yet)
+
+- **Redux:** the only global state is the logged-in user, and Context is enough for that. Everything else comes from the API.
+- **React Query:** useful for caching, but the project is small and I want to learn the basics first (YAGNI).
+- **Auth.js:** I'm building login myself to understand hashing, JWT and cookies.
+- **Docker:** Neon runs the database and Vercel runs the app, so I have nothing to containerize.
