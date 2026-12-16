@@ -49,3 +49,32 @@ export async function parseBody<T extends z.ZodType>(
 
   return result.data;
 }
+
+const DEFAULT_PAGE_SIZE = 10;
+const MAX_PAGE_SIZE = 50;
+
+export function getPagination(request: Request) {
+  const url = new URL(request.url);
+  const pageParam = url.searchParams.get("page");
+  const pageSizeParam = url.searchParams.get("pageSize");
+
+  let page = Number(pageParam ?? "1");
+
+  if (!Number.isInteger(page) || page < 1) {
+    page = 1;
+  }
+
+  let pageSize = Number(pageSizeParam ?? String(DEFAULT_PAGE_SIZE));
+
+  if (!Number.isInteger(pageSize) || pageSize < 1) {
+    pageSize = DEFAULT_PAGE_SIZE;
+  }
+
+  if (pageSize > MAX_PAGE_SIZE) {
+    pageSize = MAX_PAGE_SIZE;
+  }
+
+  const skip = (page - 1) * pageSize;
+
+  return { page, pageSize, skip, take: pageSize };
+}
