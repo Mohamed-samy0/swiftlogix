@@ -1,4 +1,5 @@
 // src/app/api/health/route.ts
+import { AppError } from "@/lib/errors";
 import { prisma } from "@/lib/prisma";
 
 export async function GET() {
@@ -13,3 +14,6 @@ export async function GET() {
     );
   }
 }
+
+const e = new AppError("test", 404);
+console.log(e instanceof Error, e.statusCode, e.message);
