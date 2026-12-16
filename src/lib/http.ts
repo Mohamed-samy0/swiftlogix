@@ -1,4 +1,5 @@
-import { AppError } from "./errors";
+import { z } from "zod";
+import { AppError, ValidationError, type FieldErrors } from "./errors";
 
 type RouteContext = { params: Promise<Record<string, string>> };
 type RouteHandler = (
@@ -24,4 +25,27 @@ export function handle(handler: RouteHandler): RouteHandler {
       );
     }
   };
+}
+
+export async function parseBody<T extends z.ZodType>(
+  request: Request,
+  schema: T,
+): Promise<z.infer<T>> {
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    throw new ValidationError({ body: ["Invalid JSON"] }, "Invalid JSON");
+  }
+
+  const result = schema.safeParse(body);
+
+  if (!result.success) {
+    throw new ValidationError(
+      z.flattenError(result.error).fieldErrors as FieldErrors,
+      "Invalid request body",
+    );
+  }
+
+  return result.data;
 }
