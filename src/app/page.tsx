@@ -1,3 +1,4 @@
+import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 
 export default function Home() {
@@ -7,6 +8,7 @@ export default function Home() {
       <Button>Click me</Button>
       <Button variant="secondary">Click me</Button>
       <Button variant="destructive">Click me</Button>
+      <StatusBadge status="PENDING" />
     </div>
   );
 }
