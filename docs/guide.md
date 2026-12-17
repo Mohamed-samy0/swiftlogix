@@ -126,7 +126,7 @@ Phase 2 turns the designs into decisions you write down once: stack, database mo
 | Database | PostgreSQL | Relational data with real foreign keys |
 | ORM | Prisma (schema, migrations, client) | Readable schema and safe, parameterized queries |
 | Auth | bcrypt for passwords, JWT signed with `jose`, stored in an httpOnly cookie | You learn how login really works |
-| Validation | zod, one schema per input, used on the server | Never trust the browser |
+| Validation | zod, one schema per input, shared by the server and by the forms (React Hook Form + zodResolver) | Never trust the browser |
 | Client data fetching | `fetch` to your own API + a small `useAsync` hook | No React Query yet |
 | Styling | Tailwind CSS + shadcn/ui | Utility classes plus accessible components you copy in and own |
 | Charts | Recharts | shadcn/ui Charts (built on Recharts), same look as the rest of the UI |
@@ -328,7 +328,7 @@ These eight tasks give you a running app, a seeded database, and a login that pr
 
 ### C3 — Theme and UI kit (Tailwind + shadcn/ui)
 
-**Description.** Put the SwiftLogix colors, fonts and radius from the design canvas into the shadcn theme, add the shadcn components you need, and build the few app-specific pieces shadcn does not have. Test everything on a temporary `/_ui` page.
+**Description.** Put the SwiftLogix colors, fonts and radius from the design canvas into the shadcn theme, add the shadcn components you need, and build the few app-specific pieces shadcn does not have. Test everything on a temporary `/ui-kit` page.
 
 **Acceptance criteria**
 
@@ -337,7 +337,7 @@ These eight tasks give you a running app, a seeded database, and a login that pr
 - [ ] shadcn components added: button, input, label, select, textarea, table, dialog, alert-dialog, badge, card, sonner (toasts), skeleton, dropdown-menu, sheet (mobile sidebar), pagination, switch, chart
 - [ ] No hex colors in components: only theme classes such as `bg-primary` or `text-muted-foreground`
 - [ ] Own components built on top: `StatusBadge` (5 shipment statuses), `RouteMeter` (the 4-step bar), `PaymentBadge` (Unpaid, Partial, Paid), `EmptyState`, `PageHeader`
-- [ ] The `/_ui` page shows every component in every variant, matching the Interface states board
+- [ ] The `/ui-kit` page shows every component in every variant, matching the Interface states board
 - [ ] Everything works with Tab and Enter, and dialogs close with Esc
 
 **Keywords to search:** shadcn/ui installation Next.js, shadcn theming CSS variables, Tailwind v4 @theme, next/font/google, cn() helper clsx tailwind-merge, class-variance-authority variants, shadcn sonner, shadcn chart, Radix UI accessibility
