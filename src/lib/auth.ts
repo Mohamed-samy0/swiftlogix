@@ -1,8 +1,9 @@
 import "server-only";
-import { SignJWT } from "jose";
+import { jwtVerify, SignJWT } from "jose";
 import { cookies } from "next/headers";
+import { prisma } from "./prisma";
 
-const SESSION_COOKIE = "session";
+export const SESSION_COOKIE = "session";
 const ONE_DAY_IN_SECONDS = 60 * 60 * 24;
 
 const jwtSecret = process.env.JWT_SECRET;
@@ -29,5 +30,35 @@ export async function setSessionCookie(token: string) {
     sameSite: "lax",
     path: "/",
     maxAge: ONE_DAY_IN_SECONDS,
+  });
+}
+
+export async function verifyToken(token: string): Promise<number | null> {
+  try {
+    const { payload } = await jwtVerify(token, secretKey);
+    if (!payload.sub || typeof payload.sub !== "string") {
+      return null;
+    }
+    const userId = Number(payload.sub);
+    if (!Number.isInteger(userId) || userId < 1) {
+      return null;
+    }
+    return userId;
+  } catch {
+    return null;
+  }
+}
+
+export async function getCurrentUser() {
+  const cookiesStore = await cookies();
+  const token = cookiesStore.get(SESSION_COOKIE)?.value;
+  if (!token) return null;
+
+  const userId = await verifyToken(token);
+  if (!userId) return null;
+
+  return prisma.user.findUnique({
+    where: { id: userId },
+    select: { id: true, email: true, name: true },
   });
 }
