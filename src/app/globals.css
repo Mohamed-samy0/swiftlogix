@@ -5,6 +5,10 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
+  /* ...existing mappings... */
+  --color-sidebar-soft: var(--sidebar-soft);
+  --color-sidebar-muted: var(--sidebar-muted);
+  --color-route-dash: var(--route-dash);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-figtree);
@@ -67,6 +71,11 @@
   /* Page and text */
   --background: #f3f5fa; /* Cloud */
   --foreground: #0f1b3d; /* Night route */
+
+  /* ...existing vars... */
+  --sidebar-soft: #dce3f5;
+  --sidebar-muted: #b9c3dd;
+  --route-dash: #5b7bff;
 
   /* Cards, popovers, dialogs */
   --card: #ffffff;
