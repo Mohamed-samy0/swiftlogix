@@ -5,19 +5,49 @@ import { Label } from "@/components/ui/label";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { loginSchema, type LoginInput } from "@/lib/schemas/auth";
 import { useForm } from "react-hook-form";
+import { CircleAlert } from "lucide-react";
+import { Spinner } from "@/components/ui/spinner";
 
 export function LoginForm() {
   const {
     register,
     handleSubmit,
+    setError,
     formState: { errors, isSubmitting },
   } = useForm<LoginInput>({
     resolver: zodResolver(loginSchema),
     defaultValues: { email: "", password: "" },
   });
 
-  function onSubmit(values: LoginInput) {
-    console.log(values);
+  async function onSubmit(values: LoginInput) {
+    try {
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(values),
+      });
+
+      if (res.status === 401) {
+        setError("root", { message: "Invalid email or password" });
+        return;
+      }
+
+      if (!res.ok) {
+        setError("root", {
+          message: "Something went wrong. Please try again.",
+        });
+        return;
+      }
+
+      const data = await res.json();
+      console.log("Logged in:", data.user);
+    } catch {
+      setError("root", {
+        message: "Can't reach the server. Check your connection.",
+      });
+    }
   }
 
   return (
@@ -64,12 +94,23 @@ export function LoginForm() {
           </p>
         )}
       </div>
+
+      {errors.root && (
+        <p
+          role="alert"
+          className="text-danger flex items-center gap-1.5 text-sm"
+        >
+          <CircleAlert className="size-4" aria-hidden="true" />
+          {errors.root.message}
+        </p>
+      )}
       <Button
         type="submit"
         disabled={isSubmitting}
         className="h-13 rounded-xl text-base font-semibold"
       >
-        Log in
+        {isSubmitting && <Spinner />}
+        {isSubmitting ? "Logging in…" : "Log in"}
       </Button>
     </form>
   );
