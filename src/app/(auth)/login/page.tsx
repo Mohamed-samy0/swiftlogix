@@ -1,5 +1,6 @@
 import { Logo } from "@/components/logo";
 import { BrandPanel } from "./_components/brand-panel";
+import { LoginForm } from "./_components/login-form";
 
 export default function LoginPage() {
   return (
@@ -16,11 +17,7 @@ export default function LoginPage() {
               Log in to manage today&apos;s shipments.
             </p>
           </div>
-
-          {/* LoginForm goes here in part 2 */}
-          <div className="text-muted-foreground flex h-72 items-center justify-center rounded-xl border-2 border-dashed text-sm">
-            Login form
-          </div>
+          <LoginForm />
         </div>
 
         <p className="text-muted-foreground text-sm">
