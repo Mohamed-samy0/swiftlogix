@@ -10,9 +10,9 @@ const STATUS_STYLES: Record<
     className: "bg-secondary text-muted-foreground",
   },
   PICKED_UP: { label: "Picked up", className: "bg-violet-soft text-violet" },
-  IN_TRANSIT: { label: "In transit", className: "bg-blue-soft text-blue" },
-  DELIVERED: { label: "Delivered", className: "bg-green-soft text-green" },
-  CANCELLED: { label: "Cancelled", className: "bg-red-soft text-red" },
+  IN_TRANSIT: { label: "In transit", className: "bg-info-soft text-info" },
+  DELIVERED: { label: "Delivered", className: "bg-success-soft text-success" },
+  CANCELLED: { label: "Cancelled", className: "bg-danger-soft text-danger" },
 };
 
 export function StatusBadge({ status }: { status: ShipmentStatus }) {
