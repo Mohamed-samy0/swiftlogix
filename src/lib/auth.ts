@@ -62,3 +62,8 @@ export async function getCurrentUser() {
     select: { id: true, email: true, name: true },
   });
 }
+
+export async function clearSessionCookie() {
+  const cookieStore = await cookies();
+  cookieStore.delete(SESSION_COOKIE);
+}
