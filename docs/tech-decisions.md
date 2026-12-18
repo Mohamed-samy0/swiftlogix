@@ -10,6 +10,7 @@
 | Passwords | bcrypt | Passwords are hashed one-way with a salt and a slow cost factor, so a leaked database doesn't expose them. |
 | Auth | JWT in an httpOnly cookie | Stateless login. JavaScript in the browser can't read the cookie, which protects the token from XSS. |
 | Validation | zod on the server | I never trust the frontend: anyone can call the API with Postman. Frontend checks are only for user experience. |
+| Forms | React Hook Form + zodResolver | The forms reuse the same zod schemas as the server, so each rule is written once. Fewer re-renders and less repeated form code. |
 | UI | Tailwind CSS + shadcn/ui | shadcn copies the component code into my project, so I own and customize it. Built on Radix, so it's accessible. |
 | Charts | shadcn Charts (Recharts) | Charts use the same theme colors as the rest of the app, with no extra styling work. |
 | Data fetching | fetch + a small `useAsync` hook | I want to understand loading, errors and refetching myself before adding React Query. |
