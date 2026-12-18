@@ -7,6 +7,8 @@ import { loginSchema, type LoginInput } from "@/lib/schemas/auth";
 import { useForm } from "react-hook-form";
 import { CircleAlert } from "lucide-react";
 import { Spinner } from "@/components/ui/spinner";
+import { useRouter, useSearchParams } from "next/navigation";
+import { getSafeRedirect } from "@/lib/safe-redirect";
 
 export function LoginForm() {
   const {
@@ -18,6 +20,9 @@ export function LoginForm() {
     resolver: zodResolver(loginSchema),
     defaultValues: { email: "", password: "" },
   });
+
+  const router = useRouter();
+  const searchParams = useSearchParams();
 
   async function onSubmit(values: LoginInput) {
     try {
@@ -41,8 +46,8 @@ export function LoginForm() {
         return;
       }
 
-      const data = await res.json();
-      console.log("Logged in:", data.user);
+      const next = searchParams.get("next");
+      router.replace(getSafeRedirect(next));
     } catch {
       setError("root", {
         message: "Can't reach the server. Check your connection.",
