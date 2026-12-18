@@ -17,6 +17,12 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(loginUrl);
   }
 
+  const isExpired = request.nextUrl.searchParams.has("expired");
+
+  if (isLoggedIn && isPublic && !isExpired) {
+    return NextResponse.redirect(new URL("/shipments", request.url));
+  }
+
   if (isLoggedIn && isPublic) {
     return NextResponse.redirect(new URL("/shipments", request.url));
   }

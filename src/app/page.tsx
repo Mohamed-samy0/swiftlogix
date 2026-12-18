@@ -1,5 +1,5 @@
-import { RouteMeter } from "@/components/route-meter";
+import { redirect } from "next/navigation";
 
-export default function Home() {
-  return <h1 className="font-heading p-8 text-3xl font-bold">SwiftLogix</h1>;
+export default function HomePage() {
+  redirect("/shipments");
 }
