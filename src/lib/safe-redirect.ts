@@ -13,5 +13,7 @@ export function getSafeRedirect(next: string | null): string {
 
   if (url.origin !== BASE) return DEFAULT_REDIRECT;
 
-  return url.pathname + url.search + url.hash;
+  const path = url.pathname + url.search + url.hash;
+  if (!path.startsWith("/") || path.startsWith("//")) return DEFAULT_REDIRECT;
+  return path;
 }
