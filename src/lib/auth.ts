@@ -2,6 +2,8 @@ import "server-only";
 import { jwtVerify, SignJWT } from "jose";
 import { cookies } from "next/headers";
 import { prisma } from "./prisma";
+import { UnauthorizedError } from "./errors";
+import { SessionUser } from "@/types/auth";
 
 export const SESSION_COOKIE = "session";
 const ONE_DAY_IN_SECONDS = 60 * 60 * 24;
@@ -49,7 +51,7 @@ export async function verifyToken(token: string): Promise<number | null> {
   }
 }
 
-export async function getCurrentUser() {
+export async function getCurrentUser(): Promise<SessionUser | null> {
   const cookiesStore = await cookies();
   const token = cookiesStore.get(SESSION_COOKIE)?.value;
   if (!token) return null;
@@ -61,6 +63,15 @@ export async function getCurrentUser() {
     where: { id: userId },
     select: { id: true, email: true, name: true },
   });
+}
+
+export async function requireUser(): Promise<SessionUser> {
+  const user = await getCurrentUser();
+
+  if (!user) {
+    throw new UnauthorizedError("You need to log in");
+  }
+  return user;
 }
 
 export async function clearSessionCookie() {
