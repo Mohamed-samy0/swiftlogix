@@ -9,6 +9,7 @@ import { CircleAlert } from "lucide-react";
 import { Spinner } from "@/components/ui/spinner";
 import { useRouter, useSearchParams } from "next/navigation";
 import { getSafeRedirect } from "@/lib/safe-redirect";
+import { useAuth } from "@/contexts/auth-context";
 
 export function LoginForm() {
   const {
@@ -21,25 +22,19 @@ export function LoginForm() {
     defaultValues: { email: "", password: "" },
   });
 
+  const { login } = useAuth();
   const router = useRouter();
   const searchParams = useSearchParams();
 
   async function onSubmit(values: LoginInput) {
     try {
-      const res = await fetch("/api/auth/login", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(values),
-      });
+      const result = await login(values);
 
-      if (res.status === 401) {
+      if (result === "invalid") {
         setError("root", { message: "Invalid email or password" });
         return;
       }
-
-      if (!res.ok) {
+      if (result === "server-error") {
         setError("root", {
           message: "Something went wrong. Please try again.",
         });
