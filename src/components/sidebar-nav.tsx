@@ -3,7 +3,7 @@
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { ChartColumn, CreditCard, MapPin, Package, Users } from "lucide-react";
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 
 const NAV_LINKS = [
   { href: "/shipments", label: "Shipments", icon: Package },
@@ -13,7 +13,7 @@ const NAV_LINKS = [
   { href: "/reports", label: "Reports", icon: ChartColumn },
 ];
 
-export function SidebarNav() {
+export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
 
   return (
@@ -32,6 +32,7 @@ export function SidebarNav() {
                   ? "bg-sidebar-primary text-sidebar-primary-foreground"
                   : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-white",
               )}
+              onClick={onNavigate}
             >
               <link.icon
                 className="size-5"

@@ -3,7 +3,13 @@ import Image from "next/image";
 import { SidebarNav } from "@/components/sidebar-nav";
 import { SidebarUser } from "./sidebar-user";
 
-export function AppSidebar({ user }: { user: SessionUser }) {
+export function AppSidebar({
+  user,
+  onNavigate,
+}: {
+  user: SessionUser;
+  onNavigate?: () => void;
+}) {
   return (
     <nav
       aria-label="Main"
@@ -16,7 +22,7 @@ export function AppSidebar({ user }: { user: SessionUser }) {
         </span>
       </div>
 
-      <SidebarNav />
+      <SidebarNav onNavigate={onNavigate} />
 
       <SidebarUser user={user} />
     </nav>
