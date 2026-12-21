@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { LogOut } from "lucide-react";
+import { Spinner } from "./ui/spinner";
 
 export function LogoutButton() {
   const { logout } = useAuth();
@@ -21,9 +22,19 @@ export function LogoutButton() {
   }
 
   return (
-    <Button variant="ghost" onClick={handleLogout} disabled={isLoggingOut}>
-      <LogOut className="size-4" aria-hidden="true" />
-      {isLoggingOut ? "Logging out…" : "Log out"}
+    <Button
+      variant="ghost"
+      onClick={handleLogout}
+      disabled={isLoggingOut}
+      size="icon"
+      aria-label="Log out"
+      className="text-sidebar-foreground hover:bg-sidebar-accent size-9 shrink-0 hover:text-white"
+    >
+      {isLoggingOut ? (
+        <Spinner className="size-5" />
+      ) : (
+        <LogOut className="size-5" aria-hidden="true" />
+      )}
     </Button>
   );
 }
