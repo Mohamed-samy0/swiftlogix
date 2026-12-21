@@ -1,7 +1,7 @@
 import type { SessionUser } from "@/types/auth";
 import Image from "next/image";
-import { LogoutButton } from "@/components/logout-button";
 import { SidebarNav } from "@/components/sidebar-nav";
+import { SidebarUser } from "./sidebar-user";
 
 export function AppSidebar({ user }: { user: SessionUser }) {
   return (
@@ -18,30 +18,7 @@ export function AppSidebar({ user }: { user: SessionUser }) {
 
       <SidebarNav />
 
-      <div className="border-sidebar-border mt-auto flex items-center gap-2.5 border-t px-2 pt-3">
-        <span className="bg-brand-amber text-brand-amber-foreground flex size-9 shrink-0 items-center justify-center rounded-full text-sm font-bold">
-          {getInitials(user.name)}
-        </span>
-
-        <div className="flex min-w-0 flex-1 flex-col">
-          <span className="truncate text-sm font-semibold">{user.name}</span>
-          <span
-            title={user.email}
-            className="text-sidebar-foreground truncate text-[13px]"
-          >
-            {user.email}
-          </span>
-        </div>
-
-        <LogoutButton />
-      </div>
+      <SidebarUser user={user} />
     </nav>
   );
-}
-
-function getInitials(name: string): string {
-  const words = name.split(" ").filter((word) => word !== "");
-  const firstTwo = words.slice(0, 2);
-  const initials = firstTwo.map((word) => word[0].toUpperCase());
-  return initials.join("");
 }
