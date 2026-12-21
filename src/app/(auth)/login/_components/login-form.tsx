@@ -10,6 +10,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { useRouter, useSearchParams } from "next/navigation";
 import { getSafeRedirect } from "@/lib/safe-redirect";
 import { useAuth } from "@/contexts/auth-context";
+import { SessionEndedNotice } from "./session-ended-notice";
 
 export function LoginForm() {
   const {
@@ -25,6 +26,7 @@ export function LoginForm() {
   const { login } = useAuth();
   const router = useRouter();
   const searchParams = useSearchParams();
+  const isExpired = searchParams.has("expired");
 
   async function onSubmit(values: LoginInput) {
     try {
@@ -56,6 +58,7 @@ export function LoginForm() {
       noValidate
       className="flex flex-col gap-5.5"
     >
+      {isExpired && <SessionEndedNotice />}
       <div className="flex flex-col gap-2">
         <Label htmlFor="email" className="font-semibold">
           Email

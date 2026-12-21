@@ -9,6 +9,7 @@ import {
   useEffect,
   useState,
 } from "react";
+import { apiFetch, ApiError } from "@/lib/api/client";
 
 export type LoginResult = "ok" | "invalid" | "server-error";
 
@@ -30,9 +31,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     async function loadUser() {
       try {
-        const res = await fetch("/api/auth/me");
-        if (!res.ok) return;
-        const data: { user: SessionUser } = await res.json();
+        const data = await apiFetch<{ user: SessionUser }>("/api/auth/me", {
+          redirectOn401: false,
+        });
         if (!ignore) setUser(data.user);
       } catch {
         if (!ignore) setUser(null);
@@ -48,21 +49,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   async function login(values: LoginInput): Promise<LoginResult> {
-    const res = await fetch("/api/auth/login", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(values),
-    });
-    if (res.status === 401) return "invalid";
-    if (!res.ok) return "server-error";
-    const data: { user: SessionUser } = await res.json();
-    setUser(data.user);
-    return "ok";
+    try {
+      const data = await apiFetch<{ user: SessionUser }>("/api/auth/login", {
+        method: "POST",
+        body: JSON.stringify(values),
+        redirectOn401: false,
+      });
+      setUser(data.user);
+      return "ok";
+    } catch (error) {
+      if (error instanceof ApiError) {
+        return error.status === 401 ? "invalid" : "server-error";
+      }
+      throw error;
+    }
   }
   async function logout() {
-    await fetch("/api/auth/logout", { method: "POST" });
+    await apiFetch<void>("/api/auth/logout", { method: "POST" });
     setUser(null);
   }
 
