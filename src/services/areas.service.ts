@@ -68,7 +68,7 @@ export async function updateArea(id: number, data: AreaUpdateInput) {
     if (error instanceof Prisma.PrismaClientKnownRequestError) {
       if (error.code === "P2002")
         throw new ConflictError("Area already exists");
-      if (error.code === "P2025") throw new NotFoundError("Area not found");
+      if (error.code === "P2025") throw new NotFoundError("Area");
     }
     throw error;
   }
@@ -80,7 +80,7 @@ export async function deleteArea(id: number) {
     include: { _count: { select: { customers: true, shipments: true } } },
   });
 
-  if (!area) throw new NotFoundError("Area not found");
+  if (!area) throw new NotFoundError("Area");
   if (area._count.customers > 0) throw new ConflictError("Area has customers");
   if (area._count.shipments > 0) throw new ConflictError("Area has shipments");
 

@@ -88,7 +88,6 @@ const MAX_ID = 2_147_483_647;
 
 export function parseId(value: string): number {
   const id = Number(value);
-  if (!Number.isInteger(id) || id < 1 || id > MAX_ID)
-    throw new NotFoundError("Not found");
+  if (!Number.isInteger(id) || id < 1 || id > MAX_ID) throw new NotFoundError();
   return id;
 }
