@@ -7,12 +7,16 @@ import { AreasTable } from "./areas-table";
 import { TableSkeleton } from "@/components/table-skeleton";
 import { ErrorState } from "@/components/error-state";
 import { EmptyState } from "@/components/empty-state";
+import { Input } from "@/components/ui/input";
+import { Search } from "lucide-react";
 
 export function AreasView() {
   const [areas, setAreas] = useState<Area[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [hasError, setHasError] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
+  const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
 
   function reload() {
     setIsLoading(true);
@@ -21,14 +25,22 @@ export function AreasView() {
   }
 
   useEffect(() => {
+    const timer = setTimeout(() => setDebouncedSearch(search), 300);
+    return () => clearTimeout(timer);
+  }, [search]);
+
+  useEffect(() => {
     let ignore = false;
 
     async function loadAreas() {
       try {
-        const data = await apiFetch<{ areas: Area[] }>("/api/areas");
+        const data = await apiFetch<{ areas: Area[] }>(
+          `/api/areas?search=${encodeURIComponent(debouncedSearch)}`,
+        );
         if (!ignore) {
           setAreas(data.areas);
           setIsLoading(false);
+          setHasError(false);
         }
       } catch {
         if (!ignore) {
@@ -43,13 +55,20 @@ export function AreasView() {
     return () => {
       ignore = true;
     };
-  }, [reloadKey]);
+  }, [reloadKey, debouncedSearch]);
 
-  if (isLoading) return <TableSkeleton label="Loading areas" />;
-  if (hasError)
-    return <ErrorState title="Areas didn't load" onRetry={reload} />;
-  if (areas.length === 0) {
-    return (
+  let content = <AreasTable areas={areas} />;
+  if (isLoading) {
+    content = <TableSkeleton label="Loading areas" />;
+  } else if (hasError) {
+    content = <ErrorState title="Areas didn't load" onRetry={reload} />;
+  } else if (areas.length === 0) {
+    content = debouncedSearch ? (
+      <EmptyState
+        title="No areas found"
+        description="Try another name, or clear the search."
+      />
+    ) : (
       <EmptyState
         title="No areas yet"
         description="Add the zones you deliver to and the fee for each."
@@ -57,5 +76,23 @@ export function AreasView() {
     );
   }
 
-  return <AreasTable areas={areas} />;
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="relative">
+        <Search
+          className="text-muted-foreground absolute top-3.25 left-3.5 size-4.5"
+          aria-hidden="true"
+        />
+        <Input
+          type="search"
+          aria-label="Search areas"
+          placeholder="Search areas"
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+          className="h-11 rounded-[11px] bg-white pl-10.5 text-[15px]"
+        />
+      </div>
+      {content}
+    </div>
+  );
 }
