@@ -169,6 +169,7 @@ export function AreasView() {
           setDeletingArea(null);
           setReloadKey((prev) => prev + 1);
         }}
+        onTurnOff={toggleActive}
         area={deletingArea}
         onClose={() => setDeletingArea(null)}
       />
