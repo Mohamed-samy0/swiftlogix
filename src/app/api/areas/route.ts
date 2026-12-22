@@ -1,6 +1,7 @@
 import { requireUser } from "@/lib/auth";
-import { handle } from "@/lib/http";
-import { listAreas } from "@/services/areas.service";
+import { handle, parseBody } from "@/lib/http";
+import { areaSchema } from "@/lib/schemas/area";
+import { createArea, listAreas } from "@/services/areas.service";
 
 export const GET = handle(async (request: Request) => {
   await requireUser();
@@ -10,3 +11,11 @@ export const GET = handle(async (request: Request) => {
   const areas = await listAreas(search);
   return Response.json({ areas });
 });
+
+export const POST = handle(async (request: Request) => {
+  await requireUser();
+  const data = await parseBody(request, areaSchema);
+  const area = await createArea(data);
+  return Response.json({ area }, { status: 201 });
+});
+  
