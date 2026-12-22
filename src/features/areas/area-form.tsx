@@ -6,21 +6,40 @@ import { areaSchema, type AreaInput } from "@/lib/schemas/area";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { ApiError, apiFetch } from "@/lib/api/client";
+
+type AreaFormProps = {
+  onCancel: () => void;
+  onSaved: () => void;
+};
 
 const CITIES = ["Cairo", "Giza"];
 
-export function AreaForm({ onCancel }: { onCancel: () => void }) {
+export function AreaForm({ onCancel, onSaved }: AreaFormProps) {
   const {
     register,
     handleSubmit,
+    setError,
     formState: { errors, isSubmitting },
   } = useForm<AreaInput>({
     resolver: zodResolver(areaSchema),
     defaultValues: { name: "", city: "Cairo", isActive: true },
   });
 
-  function onSubmit(values: AreaInput) {
-    console.log(values);
+  async function onSubmit(values: AreaInput) {
+    try {
+      await apiFetch("/api/areas", {
+        method: "POST",
+        body: JSON.stringify(values),
+      });
+      onSaved();
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 409) {
+        setError("name", { message: error.message });
+      } else {
+        setError("root", { message: "Couldn't save the area. Try again." });
+      }
+    }
   }
 
   return (
@@ -99,6 +118,11 @@ export function AreaForm({ onCancel }: { onCancel: () => void }) {
         </span>
       </label>
 
+      {errors.root && (
+        <p role="alert" className="text-danger text-sm">
+          {errors.root.message}
+        </p>
+      )}
       <div className="flex justify-end gap-2.5">
         <Button
           type="button"

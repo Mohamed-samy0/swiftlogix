@@ -120,7 +120,13 @@ export function AreasView() {
           <DialogTitle className="font-heading text-2xl font-bold tracking-[-0.02em]">
             New area
           </DialogTitle>
-          <AreaForm onCancel={() => setIsFormOpen(false)} />
+          <AreaForm
+            onCancel={() => setIsFormOpen(false)}
+            onSaved={() => {
+              setIsFormOpen(false);
+              setReloadKey((prev) => prev + 1);
+            }}
+          />
         </DialogContent>
       </Dialog>
     </>
