@@ -137,7 +137,7 @@ export function AreaForm({ area, onCancel, onSaved }: AreaFormProps) {
           type="button"
           variant="outline"
           onClick={onCancel}
-          className="h-11.5 rounded-xl px-5 text-[15px] font-semibold"
+          className="h-11.5 rounded-xl bg-white px-5 text-[15px] font-semibold"
         >
           Cancel
         </Button>

@@ -67,6 +67,10 @@ export function AreasTable({
               </TableCell>
               <TableCell className="px-4">
                 <Switch
+                  className={cn(
+                    "h-6.5! w-11! px-0.5 align-middle *:size-5! *:bg-white",
+                    !area.isActive && "bg-[#C9CFDC]!",
+                  )}
                   checked={area.isActive}
                   onCheckedChange={() => onToggleActive(area)}
                   aria-label={`${area.name} active`}

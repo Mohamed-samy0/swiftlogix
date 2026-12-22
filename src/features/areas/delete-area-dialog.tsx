@@ -87,7 +87,7 @@ export function DeleteAreaDialog({
         </div>
 
         <div className="flex flex-wrap justify-end gap-2">
-          <AlertDialogCancel className="h-11 rounded-xl px-4.5 text-[15px] font-semibold">
+          <AlertDialogCancel className="h-11 rounded-xl bg-white px-4.5 text-[15px] font-semibold">
             {blockedReason ? "Close" : "Cancel"}
           </AlertDialogCancel>
           {!blockedReason && (
