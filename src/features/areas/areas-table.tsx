@@ -1,4 +1,4 @@
-import { MapPin, Pencil } from "lucide-react";
+import { MapPin, Pencil, Trash2 } from "lucide-react";
 import type { Area } from "@/types/area";
 import { cn } from "@/lib/utils";
 import {
@@ -16,11 +16,17 @@ type AreasTableProps = {
   areas: Area[];
   onEdit: (area: Area) => void;
   onToggleActive: (area: Area) => void;
+  onDelete: (area: Area) => void;
 };
 
 const HEAD = "text-muted-foreground px-4 text-[13px] font-semibold";
 
-export function AreasTable({ areas, onEdit, onToggleActive }: AreasTableProps) {
+export function AreasTable({
+  areas,
+  onEdit,
+  onToggleActive,
+  onDelete,
+}: AreasTableProps) {
   return (
     <div className="overflow-hidden rounded-[18px] border bg-white">
       <Table className="min-w-140 text-[15px]">
@@ -75,6 +81,15 @@ export function AreasTable({ areas, onEdit, onToggleActive }: AreasTableProps) {
                   className="text-muted-foreground"
                 >
                   <Pencil className="size-4.5" aria-hidden="true" />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label={`Delete ${area.name}`}
+                  onClick={() => onDelete(area)}
+                  className="text-muted-foreground"
+                >
+                  <Trash2 className="size-4.5" aria-hidden="true" />
                 </Button>
               </TableCell>
             </TableRow>

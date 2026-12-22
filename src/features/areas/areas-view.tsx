@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { AreaForm } from "./area-form";
 import { toast } from "sonner";
+import { DeleteAreaDialog } from "./delete-area-dialog";
 
 export function AreasView() {
   const [areas, setAreas] = useState<Area[]>([]);
@@ -24,6 +25,7 @@ export function AreasView() {
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingArea, setEditingArea] = useState<Area | null>(null);
+  const [deletingArea, setDeletingArea] = useState<Area | null>(null);
 
   function reload() {
     setIsLoading(true);
@@ -91,6 +93,7 @@ export function AreasView() {
       areas={areas}
       onEdit={openEditForm}
       onToggleActive={toggleActive}
+      onDelete={setDeletingArea}
     />
   );
   if (isLoading) {
@@ -161,6 +164,14 @@ export function AreasView() {
           />
         </DialogContent>
       </Dialog>
+      <DeleteAreaDialog
+        onDeleted={() => {
+          setDeletingArea(null);
+          setReloadKey((prev) => prev + 1);
+        }}
+        area={deletingArea}
+        onClose={() => setDeletingArea(null)}
+      />
     </>
   );
 }
