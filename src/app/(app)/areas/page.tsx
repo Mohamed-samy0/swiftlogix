@@ -2,7 +2,8 @@ import Link from "next/link";
 import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/page-header";
-import { EmptyState } from "@/components/empty-state";
+// import { EmptyState } from "@/components/empty-state";
+import { AreasView } from "@/features/areas/areas-view";
 
 export default function ShipmentsPage() {
   return (
@@ -22,7 +23,8 @@ export default function ShipmentsPage() {
           </Button>
         }
       />
-      <EmptyState
+      <AreasView />
+      {/* <EmptyState
         title="No areas yet"
         description="Add the zones you deliver to and the fee for each."
         action={
@@ -33,7 +35,7 @@ export default function ShipmentsPage() {
             <Link href="/areas/new">New area</Link>
           </Button>
         }
-      />
+      /> */}
     </>
   );
 }
