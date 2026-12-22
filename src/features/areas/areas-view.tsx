@@ -77,22 +77,24 @@ export function AreasView() {
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="relative">
-        <Search
-          className="text-muted-foreground absolute top-3.25 left-3.5 size-4.5"
-          aria-hidden="true"
-        />
-        <Input
-          type="search"
-          aria-label="Search areas"
-          placeholder="Search areas"
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-          className="h-11 rounded-[11px] bg-white pl-10.5 text-[15px]"
-        />
+    <section className="overflow-hidden rounded-[18px] border bg-white">
+      <div className="border-b p-4">
+        <div className="relative">
+          <Search
+            className="text-muted-foreground absolute top-3.25 left-3.5 size-4.5"
+            aria-hidden="true"
+          />
+          <Input
+            type="search"
+            aria-label="Search areas"
+            placeholder="Search areas"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            className="h-11 rounded-[11px] bg-white pl-10.5 text-[15px]"
+          />
+        </div>
       </div>
-      {content}
-    </div>
+      <div className="*:rounded-none *:border-0">{content}</div>
+    </section>
   );
 }
