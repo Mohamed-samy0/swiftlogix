@@ -2,6 +2,8 @@ import "server-only";
 import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { sumMoney } from "@/lib/money";
+import { CustomerInput } from "@/lib/schemas/customer";
+import { ConflictError, ValidationError } from "@/lib/errors";
 
 export async function listCustomers(
   skip: number,
@@ -52,4 +54,36 @@ export async function listCustomers(
     })),
     total,
   };
+}
+
+export async function createCustomer(data: CustomerInput) {
+  const area = await prisma.area.findUnique({
+    where: { id: data.areaId },
+  });
+
+  if (!area || !area.isActive) {
+    throw new ValidationError(
+      { areaId: ["This area is not active. Choose another one."] },
+      "Invalid request body",
+    );
+  }
+
+  const existing = await prisma.customer.findUnique({
+    where: { phone: data.phone },
+  });
+
+  if (existing) {
+    const message = `${existing.name} already uses this number`;
+    throw new ConflictError(message, { phone: [message] });
+  }
+
+  return prisma.customer.create({
+    data: {
+      name: data.name,
+      phone: data.phone,
+      email: data.email ?? null,
+      address: data.address,
+      areaId: data.areaId,
+    },
+  });
 }
