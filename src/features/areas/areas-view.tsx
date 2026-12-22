@@ -8,7 +8,11 @@ import { TableSkeleton } from "@/components/table-skeleton";
 import { ErrorState } from "@/components/error-state";
 import { EmptyState } from "@/components/empty-state";
 import { Input } from "@/components/ui/input";
-import { Search } from "lucide-react";
+import { Plus, Search } from "lucide-react";
+import { PageHeader } from "@/components/page-header";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { AreaForm } from "./area-form";
 
 export function AreasView() {
   const [areas, setAreas] = useState<Area[]>([]);
@@ -17,6 +21,7 @@ export function AreasView() {
   const [reloadKey, setReloadKey] = useState(0);
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [isFormOpen, setIsFormOpen] = useState(false);
 
   function reload() {
     setIsLoading(true);
@@ -77,24 +82,47 @@ export function AreasView() {
   }
 
   return (
-    <section className="overflow-hidden rounded-[18px] border bg-white">
-      <div className="border-b p-4">
-        <div className="relative">
-          <Search
-            className="text-muted-foreground absolute top-3.25 left-3.5 size-4.5"
-            aria-hidden="true"
-          />
-          <Input
-            type="search"
-            aria-label="Search areas"
-            placeholder="Search areas"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            className="h-11 rounded-[11px] bg-white pl-10.5 text-[15px]"
-          />
+    <>
+      <PageHeader
+        title="Areas"
+        description="Delivery zones and the fee charged for each."
+        action={
+          <Button
+            onClick={() => setIsFormOpen(true)}
+            className="h-11.5 rounded-xl px-5 text-[15px] font-semibold"
+          >
+            <Plus className="size-4.5" aria-hidden="true" />
+            New area
+          </Button>
+        }
+      />
+      <section className="overflow-hidden rounded-[18px] border bg-white">
+        <div className="border-b p-4">
+          <div className="relative">
+            <Search
+              className="text-muted-foreground absolute top-3.25 left-3.5 size-4.5"
+              aria-hidden="true"
+            />
+            <Input
+              type="search"
+              aria-label="Search areas"
+              placeholder="Search areas"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              className="h-11 rounded-[11px] bg-white pl-10.5 text-[15px]"
+            />
+          </div>
         </div>
-      </div>
-      <div className="*:rounded-none *:border-0">{content}</div>
-    </section>
+        <div className="*:rounded-none *:border-0">{content}</div>
+      </section>
+      <Dialog open={isFormOpen} onOpenChange={setIsFormOpen}>
+        <DialogContent className="gap-5 rounded-[20px] p-6 sm:max-w-[480px]">
+          <DialogTitle className="font-heading text-2xl font-bold tracking-[-0.02em]">
+            New area
+          </DialogTitle>
+          <AreaForm onCancel={() => setIsFormOpen(false)} />
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }

@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/page-header";
 import { EmptyState } from "@/components/empty-state";
 
-export default function ShipmentsPage() {
+export default function CustomersPage() {
   return (
     <>
       <PageHeader
