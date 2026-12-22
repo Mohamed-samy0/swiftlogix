@@ -13,6 +13,7 @@ import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { AreaForm } from "./area-form";
+import { toast } from "sonner";
 
 export function AreasView() {
   const [areas, setAreas] = useState<Area[]>([]);
@@ -38,6 +39,18 @@ export function AreasView() {
   function openEditForm(area: Area) {
     setEditingArea(area);
     setIsFormOpen(true);
+  }
+
+  async function toggleActive(area: Area) {
+    try {
+      await apiFetch(`/api/areas/${area.id}`, {
+        method: "PATCH",
+        body: JSON.stringify({ isActive: !area.isActive }),
+      });
+      setReloadKey((prev) => prev + 1);
+    } catch {
+      toast.error(`Couldn't update ${area.name}. Try again.`);
+    }
   }
 
   useEffect(() => {
@@ -73,7 +86,13 @@ export function AreasView() {
     };
   }, [reloadKey, debouncedSearch]);
 
-  let content = <AreasTable areas={areas} onEdit={openEditForm} />;
+  let content = (
+    <AreasTable
+      areas={areas}
+      onEdit={openEditForm}
+      onToggleActive={toggleActive}
+    />
+  );
   if (isLoading) {
     content = <TableSkeleton label="Loading areas" />;
   } else if (hasError) {
@@ -127,7 +146,7 @@ export function AreasView() {
         <div className="*:rounded-none *:border-0">{content}</div>
       </section>
       <Dialog open={isFormOpen} onOpenChange={setIsFormOpen}>
-        <DialogContent className="gap-5 rounded-[20px] p-6 sm:max-w-[480px]">
+        <DialogContent className="gap-5 rounded-[20px] p-6 sm:max-w-120">
           <DialogTitle className="font-heading text-2xl font-bold tracking-[-0.02em]">
             {editingArea ? "Edit area" : "New area"}
           </DialogTitle>
@@ -137,6 +156,7 @@ export function AreasView() {
             onSaved={() => {
               setIsFormOpen(false);
               setReloadKey((prev) => prev + 1);
+              toast.success(editingArea ? "Area updated" : "Area created");
             }}
           />
         </DialogContent>

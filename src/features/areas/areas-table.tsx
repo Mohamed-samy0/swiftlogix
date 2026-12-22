@@ -10,18 +10,20 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
 
 type AreasTableProps = {
   areas: Area[];
   onEdit: (area: Area) => void;
+  onToggleActive: (area: Area) => void;
 };
 
 const HEAD = "text-muted-foreground px-4 text-[13px] font-semibold";
 
-export function AreasTable({ areas, onEdit }: AreasTableProps) {
+export function AreasTable({ areas, onEdit, onToggleActive }: AreasTableProps) {
   return (
     <div className="overflow-hidden rounded-[18px] border bg-white">
-      <Table className="min-w-[560px] text-[15px]">
+      <Table className="min-w-140 text-[15px]">
         <TableHeader className="bg-[#F8F9FC]">
           <TableRow>
             <TableHead className={HEAD}>Area</TableHead>
@@ -30,6 +32,7 @@ export function AreasTable({ areas, onEdit }: AreasTableProps) {
               Delivery fee (EGP)
             </TableHead>
             <TableHead className={cn(HEAD, "text-right")}>Customers</TableHead>
+            <TableHead className={HEAD}>Active</TableHead>
             <TableHead className={HEAD}>
               <span className="sr-only">Actions</span>
             </TableHead>
@@ -55,6 +58,13 @@ export function AreasTable({ areas, onEdit }: AreasTableProps) {
               </TableCell>
               <TableCell className="px-4 text-right tabular-nums">
                 {area.customerCount}
+              </TableCell>
+              <TableCell className="px-4">
+                <Switch
+                  checked={area.isActive}
+                  onCheckedChange={() => onToggleActive(area)}
+                  aria-label={`${area.name} active`}
+                />
               </TableCell>
               <TableCell className="px-4 text-right">
                 <Button
