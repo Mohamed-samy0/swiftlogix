@@ -1,18 +1,28 @@
 import "server-only";
+import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 
-export async function listCustomers(skip: number, take: number) {
+export async function listCustomers(skip: number, take: number, search = "") {
+  const where: Prisma.CustomerWhereInput = {
+    OR: [
+      { name: { contains: search, mode: "insensitive" } },
+      { phone: { contains: search.replace(/\s/g, "") } },
+      { email: { contains: search, mode: "insensitive" } },
+    ],
+  };
+
   const [customers, total] = await Promise.all([
     prisma.customer.findMany({
-      skip: skip,
-      take: take,
+      where,
+      skip,
+      take,
       orderBy: [{ createdAt: "desc" }, { id: "desc" }],
       include: {
         area: { select: { name: true } },
         _count: { select: { shipments: true } },
       },
     }),
-    prisma.customer.count(),
+    prisma.customer.count({ where }),
   ]);
 
   return {
@@ -27,6 +37,6 @@ export async function listCustomers(skip: number, take: number) {
       shipmentCount: customer._count.shipments,
       createdAt: customer.createdAt,
     })),
-    total: total,
+    total,
   };
 }
