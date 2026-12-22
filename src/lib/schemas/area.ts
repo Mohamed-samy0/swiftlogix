@@ -13,3 +13,6 @@ export const areaSchema = z.object({
 });
 
 export type AreaInput = z.infer<typeof areaSchema>;
+
+export const areaUpdateSchema = areaSchema.partial();
+export type AreaUpdateInput = z.infer<typeof areaUpdateSchema>;

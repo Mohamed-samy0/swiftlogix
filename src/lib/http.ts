@@ -1,5 +1,10 @@
 import { z } from "zod";
-import { AppError, ValidationError, type FieldErrors } from "./errors";
+import {
+  AppError,
+  NotFoundError,
+  ValidationError,
+  type FieldErrors,
+} from "./errors";
 
 type RouteContext = { params: Promise<Record<string, string>> };
 type RouteHandler = (
@@ -77,4 +82,13 @@ export function getPagination(request: Request) {
   const skip = (page - 1) * pageSize;
 
   return { page, pageSize, skip, take: pageSize };
+}
+
+const MAX_ID = 2_147_483_647;
+
+export function parseId(value: string): number {
+  const id = Number(value);
+  if (!Number.isInteger(id) || id < 1 || id > MAX_ID)
+    throw new NotFoundError("Not found");
+  return id;
 }

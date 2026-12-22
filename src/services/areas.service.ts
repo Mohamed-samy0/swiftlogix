@@ -1,8 +1,8 @@
 import { Prisma } from "@/generated/prisma/client";
-import { ConflictError } from "@/lib/errors";
+import { ConflictError, NotFoundError } from "@/lib/errors";
 import { toMoney } from "@/lib/money";
 import { prisma } from "@/lib/prisma";
-import { AreaInput } from "@/lib/schemas/area";
+import { AreaInput, AreaUpdateInput } from "@/lib/schemas/area";
 import "server-only";
 
 export async function listAreas(search = "") {
@@ -45,6 +45,30 @@ export async function createArea(data: AreaInput) {
       error.code === "P2002"
     ) {
       throw new ConflictError("Area already exists");
+    }
+    throw error;
+  }
+}
+
+export async function updateArea(id: number, data: AreaUpdateInput) {
+  if (data.name) {
+    const existing = await prisma.area.findFirst({
+      where: {
+        name: { equals: data.name, mode: "insensitive" },
+        id: { not: id },
+      },
+    });
+    if (existing) throw new ConflictError("Area already exists");
+  }
+
+  try {
+    const area = await prisma.area.update({ where: { id }, data });
+    return { ...area, deliveryFee: toMoney(area.deliveryFee) };
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError) {
+      if (error.code === "P2002")
+        throw new ConflictError("Area already exists");
+      if (error.code === "P2025") throw new NotFoundError("Area not found");
     }
     throw error;
   }
