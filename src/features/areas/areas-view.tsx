@@ -4,11 +4,21 @@ import { apiFetch } from "@/lib/api/client";
 import type { Area } from "@/types/area";
 import { useEffect, useState } from "react";
 import { AreasTable } from "./areas-table";
+import { TableSkeleton } from "@/components/table-skeleton";
+import { ErrorState } from "@/components/error-state";
+import { EmptyState } from "@/components/empty-state";
 
 export function AreasView() {
   const [areas, setAreas] = useState<Area[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [hasError, setHasError] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
+
+  function reload() {
+    setIsLoading(true);
+    setHasError(false);
+    setReloadKey((prevKey) => prevKey + 1);
+  }
 
   useEffect(() => {
     let ignore = false;
@@ -33,10 +43,19 @@ export function AreasView() {
     return () => {
       ignore = true;
     };
-  }, []);
+  }, [reloadKey]);
 
-  if (isLoading) return <p>Loading…</p>;
-  if (hasError) return <p>Couldn&apos;t load areas.</p>;
+  if (isLoading) return <TableSkeleton label="Loading areas" />;
+  if (hasError)
+    return <ErrorState title="Areas didn't load" onRetry={reload} />;
+  if (areas.length === 0) {
+    return (
+      <EmptyState
+        title="No areas yet"
+        description="Add the zones you deliver to and the fee for each."
+      />
+    );
+  }
 
   return <AreasTable areas={areas} />;
 }
