@@ -73,3 +73,16 @@ export async function updateArea(id: number, data: AreaUpdateInput) {
     throw error;
   }
 }
+
+export async function deleteArea(id: number) {
+  const area = await prisma.area.findUnique({
+    where: { id },
+    include: { _count: { select: { customers: true, shipments: true } } },
+  });
+
+  if (!area) throw new NotFoundError("Area not found");
+  if (area._count.customers > 0) throw new ConflictError("Area has customers");
+  if (area._count.shipments > 0) throw new ConflictError("Area has shipments");
+
+  await prisma.area.delete({ where: { id } });
+}
