@@ -77,13 +77,24 @@ export async function createCustomer(data: CustomerInput) {
     throw new ConflictError(message, { phone: [message] });
   }
 
-  return prisma.customer.create({
-    data: {
-      name: data.name,
-      phone: data.phone,
-      email: data.email ?? null,
-      address: data.address,
-      areaId: data.areaId,
-    },
-  });
+  try {
+    return await prisma.customer.create({
+      data: {
+        name: data.name,
+        phone: data.phone,
+        email: data.email ?? null,
+        address: data.address,
+        areaId: data.areaId,
+      },
+    });
+  } catch (error) {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2002"
+    ) {
+      const message = "This number is already used";
+      throw new ConflictError(message, { phone: [message] });
+    }
+    throw error;
+  }
 }
