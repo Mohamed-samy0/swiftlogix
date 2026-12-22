@@ -2,8 +2,14 @@ import "server-only";
 import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 
-export async function listCustomers(skip: number, take: number, search = "") {
+export async function listCustomers(
+  skip: number,
+  take: number,
+  search = "",
+  areaId?: number,
+) {
   const where: Prisma.CustomerWhereInput = {
+    areaId,
     OR: [
       { name: { contains: search, mode: "insensitive" } },
       { phone: { contains: search.replace(/\s/g, "") } },
