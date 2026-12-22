@@ -7,15 +7,17 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ApiError, apiFetch } from "@/lib/api/client";
+import { Area } from "@/types/area";
 
 type AreaFormProps = {
+  area: Area | null;
   onCancel: () => void;
   onSaved: () => void;
 };
 
 const CITIES = ["Cairo", "Giza"];
 
-export function AreaForm({ onCancel, onSaved }: AreaFormProps) {
+export function AreaForm({ area, onCancel, onSaved }: AreaFormProps) {
   const {
     register,
     handleSubmit,
@@ -23,13 +25,20 @@ export function AreaForm({ onCancel, onSaved }: AreaFormProps) {
     formState: { errors, isSubmitting },
   } = useForm<AreaInput>({
     resolver: zodResolver(areaSchema),
-    defaultValues: { name: "", city: "Cairo", isActive: true },
+    defaultValues: area
+      ? {
+          name: area.name,
+          city: area.city,
+          deliveryFee: Number(area.deliveryFee),
+          isActive: area.isActive,
+        }
+      : { name: "", city: "Cairo", isActive: true },
   });
 
   async function onSubmit(values: AreaInput) {
     try {
-      await apiFetch("/api/areas", {
-        method: "POST",
+      await apiFetch(area ? `/api/areas/${area.id}` : "/api/areas", {
+        method: area ? "PATCH" : "POST",
         body: JSON.stringify(values),
       });
       onSaved();
@@ -137,7 +146,7 @@ export function AreaForm({ onCancel, onSaved }: AreaFormProps) {
           disabled={isSubmitting}
           className="h-11.5 rounded-xl px-5 text-[15px] font-semibold"
         >
-          Save area
+          {area ? "Save changes" : "Save area"}
         </Button>
       </div>
     </form>

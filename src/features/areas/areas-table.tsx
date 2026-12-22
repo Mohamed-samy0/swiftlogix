@@ -1,4 +1,4 @@
-import { MapPin } from "lucide-react";
+import { MapPin, Pencil } from "lucide-react";
 import type { Area } from "@/types/area";
 import { cn } from "@/lib/utils";
 import {
@@ -9,10 +9,16 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { Button } from "@/components/ui/button";
+
+type AreasTableProps = {
+  areas: Area[];
+  onEdit: (area: Area) => void;
+};
 
 const HEAD = "text-muted-foreground px-4 text-[13px] font-semibold";
 
-export function AreasTable({ areas }: { areas: Area[] }) {
+export function AreasTable({ areas, onEdit }: AreasTableProps) {
   return (
     <div className="overflow-hidden rounded-[18px] border bg-white">
       <Table className="min-w-[560px] text-[15px]">
@@ -24,6 +30,9 @@ export function AreasTable({ areas }: { areas: Area[] }) {
               Delivery fee (EGP)
             </TableHead>
             <TableHead className={cn(HEAD, "text-right")}>Customers</TableHead>
+            <TableHead className={HEAD}>
+              <span className="sr-only">Actions</span>
+            </TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -46,6 +55,17 @@ export function AreasTable({ areas }: { areas: Area[] }) {
               </TableCell>
               <TableCell className="px-4 text-right tabular-nums">
                 {area.customerCount}
+              </TableCell>
+              <TableCell className="px-4 text-right">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label={`Edit ${area.name}`}
+                  onClick={() => onEdit(area)}
+                  className="text-muted-foreground"
+                >
+                  <Pencil className="size-4.5" aria-hidden="true" />
+                </Button>
               </TableCell>
             </TableRow>
           ))}

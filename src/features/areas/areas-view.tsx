@@ -22,11 +22,22 @@ export function AreasView() {
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [isFormOpen, setIsFormOpen] = useState(false);
+  const [editingArea, setEditingArea] = useState<Area | null>(null);
 
   function reload() {
     setIsLoading(true);
     setHasError(false);
     setReloadKey((prevKey) => prevKey + 1);
+  }
+
+  function openCreateForm() {
+    setEditingArea(null);
+    setIsFormOpen(true);
+  }
+
+  function openEditForm(area: Area) {
+    setEditingArea(area);
+    setIsFormOpen(true);
   }
 
   useEffect(() => {
@@ -62,7 +73,7 @@ export function AreasView() {
     };
   }, [reloadKey, debouncedSearch]);
 
-  let content = <AreasTable areas={areas} />;
+  let content = <AreasTable areas={areas} onEdit={openEditForm} />;
   if (isLoading) {
     content = <TableSkeleton label="Loading areas" />;
   } else if (hasError) {
@@ -88,7 +99,7 @@ export function AreasView() {
         description="Delivery zones and the fee charged for each."
         action={
           <Button
-            onClick={() => setIsFormOpen(true)}
+            onClick={openCreateForm}
             className="h-11.5 rounded-xl px-5 text-[15px] font-semibold"
           >
             <Plus className="size-4.5" aria-hidden="true" />
@@ -118,9 +129,10 @@ export function AreasView() {
       <Dialog open={isFormOpen} onOpenChange={setIsFormOpen}>
         <DialogContent className="gap-5 rounded-[20px] p-6 sm:max-w-[480px]">
           <DialogTitle className="font-heading text-2xl font-bold tracking-[-0.02em]">
-            New area
+            {editingArea ? "Edit area" : "New area"}
           </DialogTitle>
           <AreaForm
+            area={editingArea}
             onCancel={() => setIsFormOpen(false)}
             onSaved={() => {
               setIsFormOpen(false);
