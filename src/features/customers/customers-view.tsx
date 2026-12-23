@@ -9,6 +9,7 @@ import { ErrorState } from "@/components/error-state";
 import { PageHeader } from "@/components/page-header";
 import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { EmptyState } from "@/components/empty-state";
 
 export function CustomersView() {
   const [customers, setCustomers] = useState<Customer[]>([]);
@@ -37,6 +38,7 @@ export function CustomersView() {
         );
         setCustomers(data.items);
         setIsLoading(false);
+        setHasError(false);
       } catch {
         setIsLoading(false);
         setHasError(true);
@@ -51,6 +53,18 @@ export function CustomersView() {
     content = <TableSkeleton label="Loading customers" />;
   } else if (hasError) {
     content = <ErrorState title="Customers didn't load" onRetry={reload} />;
+  } else if (customers.length === 0) {
+    content = debouncedSearch ? (
+      <EmptyState
+        title="No customers found"
+        description="Try another name, phone or email."
+      />
+    ) : (
+      <EmptyState
+        title="No customers yet"
+        description="Add the first person you deliver to."
+      />
+    );
   }
 
   return (
