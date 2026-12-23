@@ -31,21 +31,27 @@ export function CustomersView() {
   }, [search]);
 
   useEffect(() => {
+    let ignore = false;
     async function loadCustomers() {
       try {
         const data = await apiFetch<{ items: Customer[] }>(
           `/api/customers?search=${encodeURIComponent(debouncedSearch)}`,
         );
+        if (ignore) return;
         setCustomers(data.items);
         setIsLoading(false);
         setHasError(false);
       } catch {
+        if (ignore) return;
         setIsLoading(false);
         setHasError(true);
       }
     }
 
     loadCustomers();
+    return () => {
+      ignore = true;
+    };
   }, [reloadKey, debouncedSearch]);
 
   let content = <CustomersTable customers={customers} />;
