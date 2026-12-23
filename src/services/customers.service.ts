@@ -144,3 +144,17 @@ export async function updateCustomer(id: number, data: CustomerUpdateInput) {
     throw error;
   }
 }
+
+export async function deleteCustomer(id: number) {
+  const customer = await prisma.customer.findUnique({
+    where: { id },
+    include: { _count: { select: { shipments: true } } },
+  });
+
+  if (!customer) throw new NotFoundError("Customer");
+  if (customer._count.shipments > 0) {
+    throw new ConflictError("Customer has shipments");
+  }
+
+  await prisma.customer.delete({ where: { id } });
+}
