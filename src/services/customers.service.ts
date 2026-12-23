@@ -2,8 +2,8 @@ import "server-only";
 import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { sumMoney } from "@/lib/money";
-import { CustomerInput } from "@/lib/schemas/customer";
-import { ConflictError, ValidationError } from "@/lib/errors";
+import { CustomerInput, CustomerUpdateInput } from "@/lib/schemas/customer";
+import { ConflictError, NotFoundError, ValidationError } from "@/lib/errors";
 
 export async function listCustomers(
   skip: number,
@@ -86,6 +86,52 @@ export async function createCustomer(data: CustomerInput) {
         address: data.address,
         areaId: data.areaId,
       },
+    });
+  } catch (error) {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2002"
+    ) {
+      const message = "This number is already used";
+      throw new ConflictError(message, { phone: [message] });
+    }
+    throw error;
+  }
+}
+
+export async function updateCustomer(id: number, data: CustomerUpdateInput) {
+  const customer = await prisma.customer.findUnique({ where: { id } });
+  if (!customer) throw new NotFoundError("Customer");
+  if (data.phone) {
+    const existing = await prisma.customer.findFirst({
+      where: {
+        phone: data.phone,
+        id: { not: id },
+      },
+    });
+    if (existing) {
+      const message = `${existing.name} already uses this number`;
+      throw new ConflictError(message, { phone: [message] });
+    }
+  }
+
+  if (data.areaId && data.areaId !== customer.areaId) {
+    const area = await prisma.area.findUnique({
+      where: { id: data.areaId },
+    });
+
+    if (!area || !area.isActive) {
+      throw new ValidationError(
+        { areaId: ["This area is not active. Choose another one."] },
+        "Invalid request body",
+      );
+    }
+  }
+
+  try {
+    return await prisma.customer.update({
+      where: { id },
+      data,
     });
   } catch (error) {
     if (
