@@ -1,9 +1,10 @@
 import "server-only";
 import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
-import { sumMoney } from "@/lib/money";
+import { sumDecimals, sumMoney, toMoney } from "@/lib/money";
 import { CustomerInput, CustomerUpdateInput } from "@/lib/schemas/customer";
 import { ConflictError, NotFoundError, ValidationError } from "@/lib/errors";
+import { getPaymentStatus } from "@/lib/shipment";
 
 export async function listCustomers(
   skip: number,
@@ -171,5 +172,20 @@ export async function getCustomer(id: number) {
     },
   });
   if (!customer) throw new NotFoundError("Customer");
-  return customer;
+
+  const shipments = customer.shipments.map((shipment) => {
+    const paid = sumDecimals(
+      shipment.payments.map((payment) => payment.amount),
+    );
+    return {
+      id: shipment.id,
+      description: shipment.description,
+      status: shipment.status,
+      createdAt: shipment.createdAt,
+      price: toMoney(shipment.price),
+      paymentStatus: getPaymentStatus(shipment.price, paid),
+      paid: toMoney(paid),
+    };
+  });
+  return { ...customer, shipments };
 }
