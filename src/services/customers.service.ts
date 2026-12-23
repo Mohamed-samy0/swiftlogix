@@ -188,5 +188,32 @@ export async function getCustomer(id: number) {
       paid: toMoney(paid),
     };
   });
-  return { ...customer, shipments };
+
+  const activeShipments = customer.shipments.filter(
+    (shipment) => shipment.status !== "CANCELLED",
+  );
+
+  const paid = sumDecimals(
+    activeShipments.flatMap((shipment) =>
+      shipment.payments.map((payment) => payment.amount),
+    ),
+  );
+
+  const totalPrice = sumDecimals(
+    activeShipments.map((shipment) => shipment.price),
+  );
+
+  const stillOwed = totalPrice.minus(paid);
+  const totalPaid = sumMoney(
+    customer.shipments.flatMap((shipment) =>
+      shipment.payments.map((payment) => payment.amount),
+    ),
+  );
+
+  return {
+    ...customer,
+    shipments,
+    totalPaid,
+    stillOwed: toMoney(stillOwed),
+  };
 }
