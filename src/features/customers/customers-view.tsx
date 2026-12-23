@@ -10,6 +10,7 @@ import { PageHeader } from "@/components/page-header";
 import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { EmptyState } from "@/components/empty-state";
+import { Area } from "@/types/area";
 
 export function CustomersView() {
   const [customers, setCustomers] = useState<Customer[]>([]);
@@ -18,6 +19,8 @@ export function CustomersView() {
   const [reloadKey, setReloadKey] = useState(0);
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [areas, setAreas] = useState<Area[]>([]);
+  const [areaId, setAreaId] = useState("");
 
   function reload() {
     setIsLoading(true);
@@ -35,7 +38,7 @@ export function CustomersView() {
     async function loadCustomers() {
       try {
         const data = await apiFetch<{ items: Customer[] }>(
-          `/api/customers?search=${encodeURIComponent(debouncedSearch)}`,
+          `/api/customers?search=${encodeURIComponent(debouncedSearch)}&areaId=${areaId}`,
         );
         if (ignore) return;
         setCustomers(data.items);
@@ -52,7 +55,19 @@ export function CustomersView() {
     return () => {
       ignore = true;
     };
-  }, [reloadKey, debouncedSearch]);
+  }, [reloadKey, debouncedSearch, areaId]);
+
+  useEffect(() => {
+    async function loadAreas() {
+      try {
+        const data = await apiFetch<{ areas: Area[] }>("/api/areas");
+        setAreas(data.areas);
+      } catch {
+        setAreas([]);
+      }
+    }
+    loadAreas();
+  }, []);
 
   let content = <CustomersTable customers={customers} />;
   if (isLoading) {
@@ -60,17 +75,18 @@ export function CustomersView() {
   } else if (hasError) {
     content = <ErrorState title="Customers didn't load" onRetry={reload} />;
   } else if (customers.length === 0) {
-    content = debouncedSearch ? (
-      <EmptyState
-        title="No customers found"
-        description="Try another name, phone or email."
-      />
-    ) : (
-      <EmptyState
-        title="No customers yet"
-        description="Add the first person you deliver to."
-      />
-    );
+    content =
+      debouncedSearch || areaId ? (
+        <EmptyState
+          title="No customers found"
+          description="Try another search or area."
+        />
+      ) : (
+        <EmptyState
+          title="No customers yet"
+          description="Add the first person you deliver to."
+        />
+      );
   }
 
   return (
@@ -95,6 +111,19 @@ export function CustomersView() {
               className="h-11 rounded-[11px] bg-white pl-10.5 text-[15px]"
             />
           </div>
+          <select
+            aria-label="Area"
+            className="border-input h-11 rounded-[11px] border bg-white px-3 text-[15px]"
+            value={areaId}
+            onChange={(event) => setAreaId(event.target.value)}
+          >
+            <option value="">All areas</option>
+            {areas.map((area) => (
+              <option key={area.id} value={area.id}>
+                {area.name}
+              </option>
+            ))}
+          </select>
         </div>
         <div className="*:rounded-none *:border-0">{content}</div>
       </section>
