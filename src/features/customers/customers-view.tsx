@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { CustomersTable } from "./customers-table";
 import { TableSkeleton } from "@/components/table-skeleton";
 import { ErrorState } from "@/components/error-state";
+import { PageHeader } from "@/components/page-header";
 
 export function CustomersView() {
   const [customers, setCustomers] = useState<Customer[]>([]);
@@ -40,10 +41,16 @@ export function CustomersView() {
   } else if (hasError) {
     content = <ErrorState title="Customers didn't load" onRetry={reload} />;
   }
-  
+
   return (
-    <section className="overflow-hidden rounded-[18px] border bg-white">
-      <div className="*:rounded-none *:border-0">{content}</div>
-    </section>
+    <>
+      <PageHeader
+        title="Customers"
+        description="Everyone you deliver to, with their shipments and payments."
+      />
+      <section className="overflow-hidden rounded-[18px] border bg-white">
+        <div className="*:rounded-none *:border-0">{content}</div>
+      </section>
+    </>
   );
 }
