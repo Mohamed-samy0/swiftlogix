@@ -10,3 +10,8 @@ export function getPaymentStatus(
   if (paid.lessThan(price)) return "PARTIAL";
   return "PAID";
 }
+
+export function toTrackingNumber(number: number): string {
+  const str = number.toString();
+  return `SL-${str.padStart(6, "0")}`;
+}

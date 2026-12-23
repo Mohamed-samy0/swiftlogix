@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { sumDecimals, sumMoney, toMoney } from "@/lib/money";
 import { CustomerInput, CustomerUpdateInput } from "@/lib/schemas/customer";
 import { ConflictError, NotFoundError, ValidationError } from "@/lib/errors";
-import { getPaymentStatus } from "@/lib/shipment";
+import { getPaymentStatus, toTrackingNumber } from "@/lib/shipment";
 
 export async function listCustomers(
   skip: number,
@@ -179,6 +179,7 @@ export async function getCustomer(id: number) {
     );
     return {
       id: shipment.id,
+      trackingNumber: toTrackingNumber(shipment.number),
       description: shipment.description,
       status: shipment.status,
       createdAt: shipment.createdAt,
