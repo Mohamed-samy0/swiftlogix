@@ -7,12 +7,16 @@ import { CustomersTable } from "./customers-table";
 import { TableSkeleton } from "@/components/table-skeleton";
 import { ErrorState } from "@/components/error-state";
 import { PageHeader } from "@/components/page-header";
+import { Search } from "lucide-react";
+import { Input } from "@/components/ui/input";
 
 export function CustomersView() {
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [hasError, setHasError] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
+  const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
 
   function reload() {
     setIsLoading(true);
@@ -21,9 +25,16 @@ export function CustomersView() {
   }
 
   useEffect(() => {
+    const timer = setTimeout(() => setDebouncedSearch(search), 300);
+    return () => clearTimeout(timer);
+  }, [search]);
+
+  useEffect(() => {
     async function loadCustomers() {
       try {
-        const data = await apiFetch<{ items: Customer[] }>("/api/customers");
+        const data = await apiFetch<{ items: Customer[] }>(
+          `/api/customers?search=${encodeURIComponent(debouncedSearch)}`,
+        );
         setCustomers(data.items);
         setIsLoading(false);
       } catch {
@@ -33,7 +44,7 @@ export function CustomersView() {
     }
 
     loadCustomers();
-  }, [reloadKey]);
+  }, [reloadKey, debouncedSearch]);
 
   let content = <CustomersTable customers={customers} />;
   if (isLoading) {
@@ -49,6 +60,22 @@ export function CustomersView() {
         description="Everyone you deliver to, with their shipments and payments."
       />
       <section className="overflow-hidden rounded-[18px] border bg-white">
+        <div className="flex flex-wrap gap-3 border-b p-4">
+          <div className="relative flex-1 basis-65">
+            <Search
+              className="text-muted-foreground absolute top-3.25 left-3.5 size-4.5"
+              aria-hidden="true"
+            />
+            <Input
+              type="search"
+              aria-label="Search name, phone or email"
+              placeholder="Search name, phone or email"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              className="h-11 rounded-[11px] bg-white pl-10.5 text-[15px]"
+            />
+          </div>
+        </div>
         <div className="*:rounded-none *:border-0">{content}</div>
       </section>
     </>
