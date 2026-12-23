@@ -1,7 +1,18 @@
 import { requireUser } from "@/lib/auth";
 import { handle, parseBody, parseId } from "@/lib/http";
 import { customerUpdateSchema } from "@/lib/schemas/customer";
-import { deleteCustomer, updateCustomer } from "@/services/customers.service";
+import {
+  deleteCustomer,
+  getCustomer,
+  updateCustomer,
+} from "@/services/customers.service";
+
+export const GET = handle(async (request, context) => {
+  await requireUser();
+  const { id } = await context.params;
+  const customer = await getCustomer(parseId(id));
+  return Response.json({ customer });
+});
 
 export const PATCH = handle(async (request, context) => {
   await requireUser();

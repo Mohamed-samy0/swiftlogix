@@ -158,3 +158,18 @@ export async function deleteCustomer(id: number) {
 
   await prisma.customer.delete({ where: { id } });
 }
+
+export async function getCustomer(id: number) {
+  const customer = await prisma.customer.findUnique({
+    where: { id },
+    include: {
+      area: { select: { name: true } },
+      shipments: {
+        orderBy: { createdAt: "desc" },
+        include: { payments: { select: { amount: true } } },
+      },
+    },
+  });
+  if (!customer) throw new NotFoundError("Customer");
+  return customer;
+}
