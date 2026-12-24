@@ -117,7 +117,10 @@ export function CustomersView() {
               aria-label="Search name, phone or email"
               placeholder="Search name, phone or email"
               value={search}
-              onChange={(event) => setSearch(event.target.value)}
+              onChange={(event) => {
+                setSearch(event.target.value);
+                setPage(1);
+              }}
               className="h-11 rounded-[11px] bg-white pl-10.5 text-[15px]"
             />
           </div>
@@ -125,7 +128,10 @@ export function CustomersView() {
             aria-label="Area"
             className="border-input h-11 rounded-[11px] border bg-white px-3 text-[15px]"
             value={areaId}
-            onChange={(event) => setAreaId(event.target.value)}
+            onChange={(event) => {
+              setAreaId(event.target.value);
+              setPage(1);
+            }}
           >
             <option value="">All areas</option>
             {areas.map((area) => (
