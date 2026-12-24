@@ -33,5 +33,7 @@ export function useApi<T>(path: string) {
     setReloadKey((prev) => prev + 1);
   }
 
-  return { data, error, reload };
+  const isLoading = !data && !error;
+
+  return { data, error, isLoading, reload };
 }

@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Plus, Search } from "lucide-react";
-import { apiFetch } from "@/lib/api/client";
 import type { Area } from "@/types/area";
 import type { Customer } from "@/types/customer";
 import { EmptyState } from "@/components/empty-state";
@@ -17,16 +16,11 @@ import { Button } from "@/components/ui/button";
 import { CustomerFormDialog } from "./customer-form-dialog";
 import { toast } from "sonner";
 import { DeleteCustomerDialog } from "./delete-customer-dialog";
+import { useApi } from "@/hooks/use-api";
 
 const PAGE_SIZE = 10;
 
 export function CustomersView() {
-  const [customers, setCustomers] = useState<Customer[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [hasError, setHasError] = useState(false);
-  const [reloadKey, setReloadKey] = useState(0);
-  const [areas, setAreas] = useState<Area[]>([]);
-  const [total, setTotal] = useState(0);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const searchParams = useSearchParams();
   const page = Number(searchParams.get("page")) || 1;
@@ -37,6 +31,18 @@ export function CustomersView() {
   const [deletingCustomer, setDeletingCustomer] = useState<Customer | null>(
     null,
   );
+
+  const { data, error, isLoading, reload } = useApi<{
+    items: Customer[];
+    total: number;
+  }>(
+    `/api/customers?search=${encodeURIComponent(debouncedSearch)}&areaId=${areaId}&page=${page}&pageSize=${PAGE_SIZE}`,
+  );
+  const customers = data?.items ?? [];
+  const total = data?.total ?? 0;
+
+  const areasRequest = useApi<{ areas: Area[] }>("/api/areas");
+  const areas = areasRequest.data?.areas ?? [];
 
   function openCreateForm() {
     setEditingCustomer(null);
@@ -61,12 +67,6 @@ export function CustomersView() {
     window.history.replaceState(null, "", `?${params.toString()}`);
   }
 
-  function reload() {
-    setIsLoading(true);
-    setHasError(false);
-    setReloadKey((prevKey) => prevKey + 1);
-  }
-
   useEffect(() => {
     if (search === debouncedSearch) return;
 
@@ -80,45 +80,6 @@ export function CustomersView() {
     return () => clearTimeout(timer);
   }, [search, debouncedSearch, searchParams]);
 
-  useEffect(() => {
-    let ignore = false;
-
-    async function loadCustomers() {
-      try {
-        const data = await apiFetch<{ items: Customer[]; total: number }>(
-          `/api/customers?search=${encodeURIComponent(debouncedSearch)}&areaId=${areaId}&page=${page}&pageSize=${PAGE_SIZE}`,
-        );
-        if (ignore) return;
-        setCustomers(data.items);
-        setTotal(data.total);
-        setIsLoading(false);
-        setHasError(false);
-      } catch {
-        if (ignore) return;
-        setIsLoading(false);
-        setHasError(true);
-      }
-    }
-
-    loadCustomers();
-    return () => {
-      ignore = true;
-    };
-  }, [reloadKey, debouncedSearch, areaId, page]);
-
-  useEffect(() => {
-    async function loadAreas() {
-      try {
-        const data = await apiFetch<{ areas: Area[] }>("/api/areas");
-        setAreas(data.areas);
-      } catch {
-        setAreas([]);
-      }
-    }
-
-    loadAreas();
-  }, []);
-
   let content = (
     <CustomersTable
       customers={customers}
@@ -128,7 +89,7 @@ export function CustomersView() {
   );
   if (isLoading) {
     content = <TableSkeleton label="Loading customers" />;
-  } else if (hasError) {
+  } else if (error) {
     content = <ErrorState title="Customers didn't load" onRetry={reload} />;
   } else if (customers.length === 0) {
     content =
@@ -191,7 +152,7 @@ export function CustomersView() {
           </select>
         </div>
         <div className="*:rounded-none *:border-0">{content}</div>
-        {!hasError && total > 0 && (
+        {!error && total > 0 && (
           <Pagination
             page={page}
             pageSize={PAGE_SIZE}
@@ -208,7 +169,7 @@ export function CustomersView() {
         onSaved={() => {
           setIsFormOpen(false);
           if (!editingCustomer) setPage(1);
-          setReloadKey((prev) => prev + 1);
+          reload();
           toast.success(
             editingCustomer ? "Customer updated" : "Customer added",
           );
@@ -221,7 +182,7 @@ export function CustomersView() {
         onDeleted={() => {
           if (customers.length === 1 && page > 1) setPage(page - 1);
           setDeletingCustomer(null);
-          setReloadKey((prev) => prev + 1);
+          reload();
         }}
       />
     </>
