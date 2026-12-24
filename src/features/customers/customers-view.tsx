@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { Search } from "lucide-react";
+import { Plus, Search } from "lucide-react";
 import { apiFetch } from "@/lib/api/client";
 import type { Area } from "@/types/area";
 import type { Customer } from "@/types/customer";
@@ -13,6 +13,8 @@ import { Pagination } from "@/components/pagination";
 import { TableSkeleton } from "@/components/table-skeleton";
 import { Input } from "@/components/ui/input";
 import { CustomersTable } from "./customers-table";
+import { Button } from "@/components/ui/button";
+import { CustomerFormDialog } from "./customer-form-dialog";
 
 const PAGE_SIZE = 10;
 
@@ -23,6 +25,7 @@ export function CustomersView() {
   const [reloadKey, setReloadKey] = useState(0);
   const [areas, setAreas] = useState<Area[]>([]);
   const [total, setTotal] = useState(0);
+  const [isFormOpen, setIsFormOpen] = useState(false);
   const searchParams = useSearchParams();
   const page = Number(searchParams.get("page")) || 1;
   const areaId = searchParams.get("areaId") ?? "";
@@ -125,6 +128,15 @@ export function CustomersView() {
       <PageHeader
         title="Customers"
         description="Everyone you deliver to, with their shipments and payments."
+        action={
+          <Button
+            onClick={() => setIsFormOpen(true)}
+            className="h-11.5 rounded-xl px-5 text-[15px] font-semibold"
+          >
+            <Plus className="size-4.5" aria-hidden="true" />
+            New customer
+          </Button>
+        }
       />
       <section className="overflow-hidden rounded-[18px] border bg-white">
         <div className="flex flex-wrap gap-3 border-b p-4">
@@ -167,6 +179,7 @@ export function CustomersView() {
           />
         )}
       </section>
+      <CustomerFormDialog open={isFormOpen} onOpenChange={setIsFormOpen} />
     </>
   );
 }
