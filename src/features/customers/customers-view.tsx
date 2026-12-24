@@ -7,10 +7,11 @@ import { CustomersTable } from "./customers-table";
 import { TableSkeleton } from "@/components/table-skeleton";
 import { ErrorState } from "@/components/error-state";
 import { PageHeader } from "@/components/page-header";
-import { Search } from "lucide-react";
+import { ChevronLeft, ChevronRight, Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { EmptyState } from "@/components/empty-state";
 import { Area } from "@/types/area";
+import { Button } from "@/components/ui/button";
 
 const PAGE_SIZE = 10;
 
@@ -42,7 +43,7 @@ export function CustomersView() {
     async function loadCustomers() {
       try {
         const data = await apiFetch<{ items: Customer[]; total: number }>(
-          `/api/customers?search=${encodeURIComponent(debouncedSearch)}&areaId=${areaId}`,
+          `/api/customers?search=${encodeURIComponent(debouncedSearch)}&areaId=${areaId}&page=${page}&pageSize=${PAGE_SIZE}`,
         );
         if (ignore) return;
         setCustomers(data.items);
@@ -60,7 +61,7 @@ export function CustomersView() {
     return () => {
       ignore = true;
     };
-  }, [reloadKey, debouncedSearch, areaId]);
+  }, [reloadKey, debouncedSearch, areaId, page]);
 
   useEffect(() => {
     async function loadAreas() {
@@ -76,6 +77,7 @@ export function CustomersView() {
 
   const from = (page - 1) * PAGE_SIZE + 1;
   const to = Math.min(page * PAGE_SIZE, total);
+  const totalPages = Math.ceil(total / PAGE_SIZE);
 
   let content = <CustomersTable customers={customers} />;
   if (isLoading) {
@@ -139,6 +141,27 @@ export function CustomersView() {
             <span className="text-muted-foreground text-sm">
               Showing {from}–{to} of {total} customers
             </span>
+            <div className="flex gap-1.5">
+              <Button
+                variant="outline"
+                aria-label="Previous page"
+                disabled={page === 1}
+                onClick={() => setPage(page - 1)}
+                className="size-10 rounded-[10px] bg-white"
+              >
+                <ChevronLeft className="size-4.5" aria-hidden="true" />
+              </Button>
+
+              <Button
+                variant="outline"
+                aria-label="Next page"
+                disabled={page === totalPages}
+                onClick={() => setPage(page + 1)}
+                className="size-10 rounded-[10px] bg-white"
+              >
+                <ChevronRight className="size-4.5" aria-hidden="true" />
+              </Button>
+            </div>
           </div>
         )}
       </section>
