@@ -1,5 +1,10 @@
 import { CustomersView } from "@/features/customers/customers-view";
+import { Suspense } from "react";
 
 export default function CustomersPage() {
-  return <CustomersView />;
+  return (
+    <Suspense>
+      <CustomersView />
+    </Suspense>
+  );
 }

@@ -13,6 +13,7 @@ import { EmptyState } from "@/components/empty-state";
 import { Area } from "@/types/area";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { useSearchParams } from "next/navigation";
 
 const PAGE_SIZE = 10;
 
@@ -21,12 +22,26 @@ export function CustomersView() {
   const [isLoading, setIsLoading] = useState(true);
   const [hasError, setHasError] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
-  const [search, setSearch] = useState("");
-  const [debouncedSearch, setDebouncedSearch] = useState("");
   const [areas, setAreas] = useState<Area[]>([]);
-  const [areaId, setAreaId] = useState("");
   const [total, setTotal] = useState(0);
-  const [page, setPage] = useState(1);
+  const searchParams = useSearchParams();
+  const page = Number(searchParams.get("page")) || 1;
+  const areaId = searchParams.get("areaId") || "";
+  const debouncedSearch = searchParams.get("q") ?? "";
+  const [search, setSearch] = useState(debouncedSearch);
+
+  function setPage(newPage: number) {
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("page", String(newPage));
+    window.history.replaceState(null, "", `?${params.toString()}`);
+  }
+
+  function setAreaId(newAreaId: string) {
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("areaId", newAreaId);
+    params.set("page", "1");
+    window.history.replaceState(null, "", `?${params.toString()}`);
+  }
 
   function reload() {
     setIsLoading(true);
@@ -35,9 +50,17 @@ export function CustomersView() {
   }
 
   useEffect(() => {
-    const timer = setTimeout(() => setDebouncedSearch(search), 300);
+    if (search === debouncedSearch) return;
+
+    const timer = setTimeout(() => {
+      const params = new URLSearchParams(searchParams.toString());
+      params.set("q", search);
+      params.set("page", "1");
+      window.history.replaceState(null, "", `?${params.toString()}`);
+    }, 300);
+
     return () => clearTimeout(timer);
-  }, [search]);
+  }, [search, debouncedSearch, searchParams]);
 
   useEffect(() => {
     let ignore = false;
@@ -124,7 +147,6 @@ export function CustomersView() {
               value={search}
               onChange={(event) => {
                 setSearch(event.target.value);
-                setPage(1);
               }}
               className="h-11 rounded-[11px] bg-white pl-10.5 text-[15px]"
             />
@@ -135,7 +157,6 @@ export function CustomersView() {
             value={areaId}
             onChange={(event) => {
               setAreaId(event.target.value);
-              setPage(1);
             }}
           >
             <option value="">All areas</option>
