@@ -9,8 +9,8 @@ export function formatShortDate(date: string): string {
   });
 }
 
-export function formatDate(data: string): string {
-  return new Date(data).toLocaleDateString("en-GB", {
+export function formatDate(date: string): string {
+  return new Date(date).toLocaleDateString("en-GB", {
     day: "numeric",
     month: "short",
     year: "numeric",
