@@ -16,6 +16,7 @@ export const customerSchema = z.object({
   email: z
     .string("Enter a valid email")
     .trim()
+    .nullable()
     .transform((value) => (value === "" ? null : value))
     .pipe(z.email("Enter a valid email").nullable())
     .optional(),

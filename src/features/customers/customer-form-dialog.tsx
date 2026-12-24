@@ -5,14 +5,17 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { CustomerForm } from "./customer-form";
+import { Area } from "@/types/area";
 
 type CustomerFormDialogProps = {
   open: boolean;
+  areas: Area[];
   onOpenChange: (open: boolean) => void;
 };
 
 export function CustomerFormDialog({
   open,
+  areas,
   onOpenChange,
 }: CustomerFormDialogProps) {
   return (
@@ -24,7 +27,7 @@ export function CustomerFormDialog({
           </DialogTitle>
           <DialogDescription>Add someone you deliver to.</DialogDescription>
         </div>
-        <CustomerForm />
+        <CustomerForm areas={areas} />
       </DialogContent>
     </Dialog>
   );

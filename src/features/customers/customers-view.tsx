@@ -179,7 +179,11 @@ export function CustomersView() {
           />
         )}
       </section>
-      <CustomerFormDialog open={isFormOpen} onOpenChange={setIsFormOpen} />
+      <CustomerFormDialog
+        open={isFormOpen}
+        onOpenChange={setIsFormOpen}
+        areas={areas}
+      />
     </>
   );
 }

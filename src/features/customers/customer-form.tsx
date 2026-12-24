@@ -4,8 +4,13 @@ import { customerSchema, type CustomerInput } from "@/lib/schemas/customer";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import type { Area } from "@/types/area";
 
-export function CustomerForm() {
+type CustomerFormProps = {
+  areas: Area[];
+};
+
+export function CustomerForm({ areas }: CustomerFormProps) {
   const {
     register,
     handleSubmit,
@@ -63,7 +68,37 @@ export function CustomerForm() {
           )}
         </div>
 
-        {/* area: next step */}
+        <div className="flex flex-col gap-2">
+          <Label htmlFor="areaId" className="font-semibold">
+            Area
+          </Label>
+          <select
+            id="areaId"
+            aria-invalid={!!errors.areaId}
+            aria-describedby="areaId-help"
+            className="border-input h-12 w-full rounded-xl border bg-white px-3.5 text-base"
+            {...register("areaId", { valueAsNumber: true })}
+          >
+            <option value="">Choose an area</option>
+            {areas
+              .filter((area) => area.isActive)
+              .map((area) => (
+                <option key={area.id} value={area.id}>
+                  {area.name}
+                </option>
+              ))}
+          </select>
+          <p
+            id="areaId-help"
+            className={
+              errors.areaId
+                ? "text-danger text-sm"
+                : "text-muted-foreground text-[13px]"
+            }
+          >
+            {errors.areaId?.message ?? "Only active areas are listed."}
+          </p>
+        </div>
       </div>
 
       <div className="flex flex-col gap-2">
