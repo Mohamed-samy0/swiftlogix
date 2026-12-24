@@ -2,7 +2,10 @@ import "server-only";
 import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { sumDecimals, sumMoney, toMoney } from "@/lib/money";
-import type { CustomerInput, CustomerUpdateInput } from "@/lib/schemas/customer";
+import type {
+  CustomerInput,
+  CustomerUpdateInput,
+} from "@/lib/schemas/customer";
 import { ConflictError, NotFoundError, ValidationError } from "@/lib/errors";
 import { getPaymentStatus, toTrackingNumber } from "@/lib/shipment";
 

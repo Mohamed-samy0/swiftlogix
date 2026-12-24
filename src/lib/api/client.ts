@@ -29,7 +29,9 @@ export async function apiFetch<T>(
 
   if (res.status === 401 && redirectOn401) {
     const next = window.location.pathname + window.location.search;
-    window.location.replace(`/login?expired=1&next=${encodeURIComponent(next)}`);
+    window.location.replace(
+      `/login?expired=1&next=${encodeURIComponent(next)}`,
+    );
     throw new ApiError("Your session ended", 401);
   }
 

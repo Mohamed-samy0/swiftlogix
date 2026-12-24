@@ -18,4 +18,3 @@ export const POST = handle(async (request: Request) => {
   const area = await createArea(data);
   return Response.json({ area }, { status: 201 });
 });
-  
