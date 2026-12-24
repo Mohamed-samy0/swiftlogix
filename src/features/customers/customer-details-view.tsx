@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { ApiError, apiFetch } from "@/lib/api/client";
+import { ApiError } from "@/lib/api/client";
 import type { CustomerDetails } from "@/types/customer";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/empty-state";
@@ -19,63 +19,24 @@ import { CustomerFormDialog } from "./customer-form-dialog";
 import type { Area } from "@/types/area";
 import { toast } from "sonner";
 import { DeleteCustomerDialog } from "./delete-customer-dialog";
+import { useApi } from "@/hooks/use-api";
 
 export function CustomerDetailsView() {
   const { id } = useParams<{ id: string }>();
-  const [customer, setCustomer] = useState<CustomerDetails | null>(null);
-  const [loadError, setLoadError] = useState<"not-found" | "failed" | null>(
-    null,
-  );
-  const [reloadKey, setReloadKey] = useState(0);
-  const [isFormOpen, setIsFormOpen] = useState(false);
-  const [areas, setAreas] = useState<Area[]>([]);
-  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
 
+  const { data, error, reload } = useApi<{ customer: CustomerDetails }>(
+    `/api/customers/${id}`,
+  );
+
+  const customer = data?.customer;
+  const areasRequest = useApi<{ areas: Area[] }>("/api/areas");
+  const areas = areasRequest.data?.areas ?? [];
+
+  const [isFormOpen, setIsFormOpen] = useState(false);
+  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const router = useRouter();
 
-  function reload() {
-    setLoadError(null);
-    setReloadKey((prev) => prev + 1);
-  }
-
-  useEffect(() => {
-    let ignore = false;
-
-    async function loadCustomer() {
-      try {
-        const data = await apiFetch<{ customer: CustomerDetails }>(
-          `/api/customers/${id}`,
-        );
-        if (ignore) return;
-        setCustomer(data.customer);
-        setLoadError(null);
-      } catch (error) {
-        if (ignore) return;
-        const isMissing = error instanceof ApiError && error.status === 404;
-        setLoadError(isMissing ? "not-found" : "failed");
-      }
-    }
-
-    loadCustomer();
-    return () => {
-      ignore = true;
-    };
-  }, [id, reloadKey]);
-
-  useEffect(() => {
-    async function loadAreas() {
-      try {
-        const data = await apiFetch<{ areas: Area[] }>("/api/areas");
-        setAreas(data.areas);
-      } catch {
-        setAreas([]);
-      }
-    }
-
-    loadAreas();
-  }, []);
-
-  if (loadError === "not-found") {
+  if (error instanceof ApiError && error.status === 404) {
     return (
       <EmptyState
         title="Customer not found"
@@ -91,7 +52,7 @@ export function CustomerDetailsView() {
       />
     );
   }
-  if (loadError === "failed") {
+  if (error) {
     return <ErrorState title="Customer didn't load" onRetry={reload} />;
   }
   if (!customer) return <TableSkeleton label="Loading customer" />;
