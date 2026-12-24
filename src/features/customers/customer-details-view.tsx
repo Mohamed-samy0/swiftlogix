@@ -9,12 +9,15 @@ import { EmptyState } from "@/components/empty-state";
 import { ErrorState } from "@/components/error-state";
 import { TableSkeleton } from "@/components/table-skeleton";
 import Link from "next/link";
-import { ChevronLeft } from "lucide-react";
+import { ChevronLeft, Pencil } from "lucide-react";
 import { getInitials } from "@/lib/get-initials";
 import { formatDate } from "@/lib/format";
 import { CustomerContactCard } from "./customer-contact-card";
 import { CustomerStats } from "./customer-stats";
 import { CustomerShipmentsTable } from "./customer-shipments-table";
+import { CustomerFormDialog } from "./customer-form-dialog";
+import { Area } from "@/types/area";
+import { toast } from "sonner";
 
 export function CustomerDetailsView() {
   const { id } = useParams<{ id: string }>();
@@ -23,6 +26,8 @@ export function CustomerDetailsView() {
     null,
   );
   const [reloadKey, setReloadKey] = useState(0);
+  const [isFormOpen, setIsFormOpen] = useState(false);
+  const [areas, setAreas] = useState<Area[]>([]);
 
   function reload() {
     setLoadError(null);
@@ -52,6 +57,19 @@ export function CustomerDetailsView() {
       ignore = true;
     };
   }, [id, reloadKey]);
+
+  useEffect(() => {
+    async function loadAreas() {
+      try {
+        const data = await apiFetch<{ areas: Area[] }>("/api/areas");
+        setAreas(data.areas);
+      } catch {
+        setAreas([]);
+      }
+    }
+
+    loadAreas();
+  }, []);
 
   if (loadError === "not-found") {
     return (
@@ -84,18 +102,30 @@ export function CustomerDetailsView() {
         Customers
       </Link>
 
-      <header className="flex items-center gap-4.5">
-        <span className="bg-accent text-accent-foreground font-heading flex size-16 shrink-0 items-center justify-center rounded-full text-2xl font-bold">
-          {getInitials(customer.name)}
-        </span>
-        <div className="flex min-w-0 flex-col gap-1">
-          <h1 className="font-heading text-[30px] leading-tight font-bold tracking-[-0.03em] md:text-[34px]">
-            {customer.name}
-          </h1>
-          <p className="text-muted-foreground text-[15px]">
-            Customer since {formatDate(customer.createdAt)}
-          </p>
+      <header className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-center gap-4.5">
+          <span className="bg-accent text-accent-foreground font-heading flex size-16 shrink-0 items-center justify-center rounded-full text-2xl font-bold">
+            {getInitials(customer.name)}
+          </span>
+          <div className="flex min-w-0 flex-col gap-1">
+            <h1 className="font-heading text-[30px] leading-tight font-bold tracking-[-0.03em] md:text-[34px]">
+              {customer.name}
+            </h1>
+            <p className="text-muted-foreground text-[15px]">
+              Customer since {formatDate(customer.createdAt)}
+            </p>
+          </div>
         </div>
+
+        <Button
+          variant="outline"
+          disabled={areas.length === 0}
+          onClick={() => setIsFormOpen(true)}
+          className="h-11.5 gap-2 rounded-xl border-[1.5px] bg-white px-4.5 text-[15px] font-semibold"
+        >
+          <Pencil className="size-4.5" aria-hidden="true" />
+          Edit
+        </Button>
       </header>
       <div className="flex flex-wrap items-start gap-6">
         <CustomerContactCard customer={customer} />
@@ -104,6 +134,17 @@ export function CustomerDetailsView() {
           <CustomerShipmentsTable shipments={customer.shipments} />
         </div>
       </div>
+      <CustomerFormDialog
+        open={isFormOpen}
+        onOpenChange={setIsFormOpen}
+        customer={customer}
+        areas={areas}
+        onSaved={() => {
+          setIsFormOpen(false);
+          reload();
+          toast.success("Customer updated");
+        }}
+      />
     </div>
   );
 }
