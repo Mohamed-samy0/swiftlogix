@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { EmptyState } from "@/components/empty-state";
 import { Area } from "@/types/area";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 const PAGE_SIZE = 10;
 
@@ -78,6 +79,10 @@ export function CustomersView() {
   const from = (page - 1) * PAGE_SIZE + 1;
   const to = Math.min(page * PAGE_SIZE, total);
   const totalPages = Math.ceil(total / PAGE_SIZE);
+  const pageNumbers = Array.from(
+    { length: totalPages },
+    (_, index) => index + 1,
+  );
 
   let content = <CustomersTable customers={customers} />;
   if (isLoading) {
@@ -157,7 +162,23 @@ export function CustomersView() {
               >
                 <ChevronLeft className="size-4.5" aria-hidden="true" />
               </Button>
-
+              {pageNumbers.map((pageNumber) => (
+                <Button
+                  key={pageNumber}
+                  variant="outline"
+                  aria-label={`Page ${pageNumber}`}
+                  aria-current={pageNumber === page ? "page" : undefined}
+                  onClick={() => setPage(pageNumber)}
+                  className={cn(
+                    "size-10 rounded-[10px] text-base",
+                    pageNumber === page
+                      ? "border-0 bg-[#0F1B3D] font-semibold text-white hover:bg-[#0F1B3D] hover:text-white"
+                      : "bg-white font-normal",
+                  )}
+                >
+                  {pageNumber}
+                </Button>
+              ))}
               <Button
                 variant="outline"
                 aria-label="Next page"
