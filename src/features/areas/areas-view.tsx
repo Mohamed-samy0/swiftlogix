@@ -15,23 +15,19 @@ import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { AreaForm } from "./area-form";
 import { toast } from "sonner";
 import { DeleteAreaDialog } from "./delete-area-dialog";
+import { useApi } from "@/hooks/use-api";
 
 export function AreasView() {
-  const [areas, setAreas] = useState<Area[]>([]);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
-  const [hasError, setHasError] = useState(false);
-  const [reloadKey, setReloadKey] = useState(0);
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingArea, setEditingArea] = useState<Area | null>(null);
   const [deletingArea, setDeletingArea] = useState<Area | null>(null);
 
-  function reload() {
-    setIsLoading(true);
-    setHasError(false);
-    setReloadKey((prevKey) => prevKey + 1);
-  }
+  const { data, error, isLoading, reload } = useApi<{ areas: Area[] }>(
+    `/api/areas?search=${encodeURIComponent(debouncedSearch)}`,
+  );
+  const areas = data?.areas ?? [];
 
   function openCreateForm() {
     setEditingArea(null);
@@ -49,7 +45,7 @@ export function AreasView() {
         method: "PATCH",
         body: JSON.stringify({ isActive: !area.isActive }),
       });
-      setReloadKey((prev) => prev + 1);
+      reload();
     } catch {
       toast.error(`Couldn't update ${area.name}. Try again.`);
     }
@@ -59,34 +55,6 @@ export function AreasView() {
     const timer = setTimeout(() => setDebouncedSearch(search), 300);
     return () => clearTimeout(timer);
   }, [search]);
-
-  useEffect(() => {
-    let ignore = false;
-
-    async function loadAreas() {
-      try {
-        const data = await apiFetch<{ areas: Area[] }>(
-          `/api/areas?search=${encodeURIComponent(debouncedSearch)}`,
-        );
-        if (!ignore) {
-          setAreas(data.areas);
-          setIsLoading(false);
-          setHasError(false);
-        }
-      } catch {
-        if (!ignore) {
-          setHasError(true);
-          setIsLoading(false);
-        }
-      }
-    }
-
-    loadAreas();
-
-    return () => {
-      ignore = true;
-    };
-  }, [reloadKey, debouncedSearch]);
 
   let content = (
     <AreasTable
@@ -98,7 +66,7 @@ export function AreasView() {
   );
   if (isLoading) {
     content = <TableSkeleton label="Loading areas" />;
-  } else if (hasError) {
+  } else if (error) {
     content = <ErrorState title="Areas didn't load" onRetry={reload} />;
   } else if (areas.length === 0) {
     content = debouncedSearch ? (
@@ -158,7 +126,7 @@ export function AreasView() {
             onCancel={() => setIsFormOpen(false)}
             onSaved={() => {
               setIsFormOpen(false);
-              setReloadKey((prev) => prev + 1);
+              reload();
               toast.success(editingArea ? "Area updated" : "Area created");
             }}
           />
@@ -167,7 +135,7 @@ export function AreasView() {
       <DeleteAreaDialog
         onDeleted={() => {
           setDeletingArea(null);
-          setReloadKey((prev) => prev + 1);
+          reload();
         }}
         onTurnOff={toggleActive}
         area={deletingArea}
