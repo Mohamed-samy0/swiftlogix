@@ -11,11 +11,13 @@ type CustomerFormDialogProps = {
   open: boolean;
   areas: Area[];
   onOpenChange: (open: boolean) => void;
+  onSaved: () => void;
 };
 
 export function CustomerFormDialog({
   open,
   areas,
+  onSaved,
   onOpenChange,
 }: CustomerFormDialogProps) {
   return (
@@ -27,7 +29,11 @@ export function CustomerFormDialog({
           </DialogTitle>
           <DialogDescription>Add someone you deliver to.</DialogDescription>
         </div>
-        <CustomerForm areas={areas} />
+        <CustomerForm
+          areas={areas}
+          onSaved={onSaved}
+          onCancel={() => onOpenChange(false)}
+        />
       </DialogContent>
     </Dialog>
   );

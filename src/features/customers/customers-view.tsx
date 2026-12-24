@@ -15,6 +15,7 @@ import { Input } from "@/components/ui/input";
 import { CustomersTable } from "./customers-table";
 import { Button } from "@/components/ui/button";
 import { CustomerFormDialog } from "./customer-form-dialog";
+import { toast } from "sonner";
 
 const PAGE_SIZE = 10;
 
@@ -183,6 +184,12 @@ export function CustomersView() {
         open={isFormOpen}
         onOpenChange={setIsFormOpen}
         areas={areas}
+        onSaved={() => {
+          setIsFormOpen(false);
+          setPage(1);
+          setReloadKey((prev) => prev + 1);
+          toast.success("Customer added");
+        }}
       />
     </>
   );

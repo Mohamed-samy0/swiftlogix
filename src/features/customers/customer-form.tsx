@@ -5,23 +5,35 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { Area } from "@/types/area";
+import { apiFetch } from "@/lib/api/client";
 
 type CustomerFormProps = {
   areas: Area[];
+  onCancel: () => void;
+  onSaved: () => void;
 };
 
-export function CustomerForm({ areas }: CustomerFormProps) {
+export function CustomerForm({ areas, onCancel, onSaved }: CustomerFormProps) {
   const {
     register,
     handleSubmit,
-    formState: { errors },
+    setError,
+    formState: { errors, isSubmitting },
   } = useForm({
     resolver: zodResolver(customerSchema),
     defaultValues: { name: "", phone: "", address: "", email: "" },
   });
 
-  function onSubmit(values: CustomerInput) {
-    console.log(values);
+  async function onSubmit(values: CustomerInput) {
+    try {
+      await apiFetch("/api/customers", {
+        method: "POST",
+        body: JSON.stringify(values),
+      });
+      onSaved();
+    } catch {
+      setError("root", { message: "Couldn't save the customer. Try again." });
+    }
   }
 
   return (
@@ -140,9 +152,23 @@ export function CustomerForm({ areas }: CustomerFormProps) {
         )}
       </div>
 
+      {errors.root && (
+        <p role="alert" className="text-danger text-sm">
+          {errors.root.message}
+        </p>
+      )}
       <div className="flex justify-end gap-2.5">
         <Button
+          type="button"
+          variant="outline"
+          onClick={onCancel}
+          className="h-11.5 rounded-xl bg-white px-5 text-[15px] font-semibold"
+        >
+          Cancel
+        </Button>
+        <Button
           type="submit"
+          disabled={isSubmitting}
           className="h-11.5 rounded-xl px-5 text-[15px] font-semibold"
         >
           Save customer
