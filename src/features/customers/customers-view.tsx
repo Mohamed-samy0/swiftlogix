@@ -32,6 +32,17 @@ export function CustomersView() {
   const areaId = searchParams.get("areaId") ?? "";
   const debouncedSearch = searchParams.get("q") ?? "";
   const [search, setSearch] = useState(debouncedSearch);
+  const [editingCustomer, setEditingCustomer] = useState<Customer | null>(null);
+
+  function openCreateForm() {
+    setEditingCustomer(null);
+    setIsFormOpen(true);
+  }
+
+  function openEditForm(customer: Customer) {
+    setEditingCustomer(customer);
+    setIsFormOpen(true);
+  }
 
   function setPage(newPage: number) {
     const params = new URLSearchParams(searchParams.toString());
@@ -104,7 +115,7 @@ export function CustomersView() {
     loadAreas();
   }, []);
 
-  let content = <CustomersTable customers={customers} />;
+  let content = <CustomersTable customers={customers} onEdit={openEditForm} />;
   if (isLoading) {
     content = <TableSkeleton label="Loading customers" />;
   } else if (hasError) {
@@ -131,7 +142,7 @@ export function CustomersView() {
         description="Everyone you deliver to, with their shipments and payments."
         action={
           <Button
-            onClick={() => setIsFormOpen(true)}
+            onClick={openCreateForm}
             className="h-11.5 rounded-xl px-5 text-[15px] font-semibold"
           >
             <Plus className="size-4.5" aria-hidden="true" />
@@ -186,10 +197,13 @@ export function CustomersView() {
         areas={areas}
         onSaved={() => {
           setIsFormOpen(false);
-          setPage(1);
+          if (!editingCustomer) setPage(1);
           setReloadKey((prev) => prev + 1);
-          toast.success("Customer added");
+          toast.success(
+            editingCustomer ? "Customer updated" : "Customer added",
+          );
         }}
+        customer={editingCustomer}
       />
     </>
   );

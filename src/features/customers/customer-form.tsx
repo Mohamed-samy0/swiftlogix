@@ -6,14 +6,21 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { Area } from "@/types/area";
 import { ApiError, apiFetch } from "@/lib/api/client";
+import { Customer } from "@/types/customer";
 
 type CustomerFormProps = {
   areas: Area[];
+  customer: Customer | null;
   onCancel: () => void;
   onSaved: () => void;
 };
 
-export function CustomerForm({ areas, onCancel, onSaved }: CustomerFormProps) {
+export function CustomerForm({
+  areas,
+  customer,
+  onCancel,
+  onSaved,
+}: CustomerFormProps) {
   const {
     register,
     handleSubmit,
@@ -21,13 +28,21 @@ export function CustomerForm({ areas, onCancel, onSaved }: CustomerFormProps) {
     formState: { errors, isSubmitting },
   } = useForm({
     resolver: zodResolver(customerSchema),
-    defaultValues: { name: "", phone: "", address: "", email: "" },
+    defaultValues: {
+      name: customer?.name ?? "",
+      areaId: customer?.areaId,
+      phone: customer?.phone ?? "",
+      address: customer?.address ?? "",
+      email: customer?.email ?? "",
+    },
   });
 
   async function onSubmit(values: CustomerInput) {
     try {
-      await apiFetch("/api/customers", {
-        method: "POST",
+      const url = customer ? `/api/customers/${customer.id}` : "/api/customers";
+
+      await apiFetch(url, {
+        method: customer ? "PATCH" : "POST",
         body: JSON.stringify(values),
       });
       onSaved();
@@ -103,7 +118,7 @@ export function CustomerForm({ areas, onCancel, onSaved }: CustomerFormProps) {
           >
             <option value="">Choose an area</option>
             {areas
-              .filter((area) => area.isActive)
+              .filter((area) => area.isActive || area.id === customer?.areaId)
               .map((area) => (
                 <option key={area.id} value={area.id}>
                   {area.name}
@@ -181,7 +196,7 @@ export function CustomerForm({ areas, onCancel, onSaved }: CustomerFormProps) {
           disabled={isSubmitting}
           className="h-11.5 rounded-xl px-5 text-[15px] font-semibold"
         >
-          Save customer
+          {isSubmitting ? "Saving..." : "Save customer"}
         </Button>
       </div>
     </form>

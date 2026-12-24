@@ -10,14 +10,17 @@ import {
 } from "@/components/ui/table";
 import { getInitials } from "@/lib/get-initials";
 import { formatPhone, formatShortDate } from "@/lib/format";
+import { Button } from "@/components/ui/button";
+import { Pencil } from "lucide-react";
 
 type CustomersTableProps = {
   customers: Customer[];
+  onEdit: (customer: Customer) => void;
 };
 
 const HEAD = "text-muted-foreground px-4 text-[13px] font-semibold";
 
-export function CustomersTable({ customers }: CustomersTableProps) {
+export function CustomersTable({ customers, onEdit }: CustomersTableProps) {
   return (
     <Table className="min-w-220 text-[15px]">
       <TableHeader className="bg-[#F8F9FC]">
@@ -28,6 +31,9 @@ export function CustomersTable({ customers }: CustomersTableProps) {
           <TableHead className={cn(HEAD, "text-right")}>Shipments</TableHead>
           <TableHead className={cn(HEAD, "text-right")}>Paid (EGP)</TableHead>
           <TableHead className={HEAD}>Added</TableHead>
+          <TableHead className={HEAD}>
+            <span className="sr-only">Actions</span>
+          </TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -58,6 +64,17 @@ export function CustomersTable({ customers }: CustomersTableProps) {
             </TableCell>
             <TableCell className="text-muted-foreground px-4 text-sm">
               {formatShortDate(customer.createdAt)}
+            </TableCell>
+            <TableCell className="px-4 text-right">
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label={`Edit ${customer.name}`}
+                onClick={() => onEdit(customer)}
+                className="text-muted-foreground"
+              >
+                <Pencil className="size-4.5" aria-hidden="true" />
+              </Button>
             </TableCell>
           </TableRow>
         ))}
