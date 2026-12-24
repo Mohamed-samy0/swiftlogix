@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { ApiError, apiFetch } from "@/lib/api/client";
 import type { CustomerDetails } from "@/types/customer";
 import { Button } from "@/components/ui/button";
@@ -18,6 +18,7 @@ import { CustomerShipmentsTable } from "./customer-shipments-table";
 import { CustomerFormDialog } from "./customer-form-dialog";
 import { Area } from "@/types/area";
 import { toast } from "sonner";
+import { DeleteCustomerDialog } from "./delete-customer-dialog";
 
 export function CustomerDetailsView() {
   const { id } = useParams<{ id: string }>();
@@ -28,6 +29,9 @@ export function CustomerDetailsView() {
   const [reloadKey, setReloadKey] = useState(0);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [areas, setAreas] = useState<Area[]>([]);
+  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+
+  const router = useRouter();
 
   function reload() {
     setLoadError(null);
@@ -128,7 +132,10 @@ export function CustomerDetailsView() {
         </Button>
       </header>
       <div className="flex flex-wrap items-start gap-6">
-        <CustomerContactCard customer={customer} />
+        <CustomerContactCard
+          customer={customer}
+          onDelete={() => setIsDeleteOpen(true)}
+        />
         <div className="flex min-w-0 flex-[3_1_560px] flex-col gap-6">
           <CustomerStats customer={customer} />
           <CustomerShipmentsTable shipments={customer.shipments} />
@@ -143,6 +150,14 @@ export function CustomerDetailsView() {
           setIsFormOpen(false);
           reload();
           toast.success("Customer updated");
+        }}
+      />
+      <DeleteCustomerDialog
+        customer={isDeleteOpen ? customer : null}
+        onClose={() => setIsDeleteOpen(false)}
+        onDeleted={() => {
+          setIsDeleteOpen(false);
+          router.replace("/customers");
         }}
       />
     </div>
