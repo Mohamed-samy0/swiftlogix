@@ -23,9 +23,6 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(new URL("/shipments", request.url));
   }
 
-  if (isLoggedIn && isPublic) {
-    return NextResponse.redirect(new URL("/shipments", request.url));
-  }
 
   return NextResponse.next();
 }
