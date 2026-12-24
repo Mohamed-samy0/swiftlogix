@@ -16,6 +16,7 @@ import { CustomersTable } from "./customers-table";
 import { Button } from "@/components/ui/button";
 import { CustomerFormDialog } from "./customer-form-dialog";
 import { toast } from "sonner";
+import { DeleteCustomerDialog } from "./delete-customer-dialog";
 
 const PAGE_SIZE = 10;
 
@@ -33,6 +34,9 @@ export function CustomersView() {
   const debouncedSearch = searchParams.get("q") ?? "";
   const [search, setSearch] = useState(debouncedSearch);
   const [editingCustomer, setEditingCustomer] = useState<Customer | null>(null);
+  const [deletingCustomer, setDeletingCustomer] = useState<Customer | null>(
+    null,
+  );
 
   function openCreateForm() {
     setEditingCustomer(null);
@@ -115,7 +119,13 @@ export function CustomersView() {
     loadAreas();
   }, []);
 
-  let content = <CustomersTable customers={customers} onEdit={openEditForm} />;
+  let content = (
+    <CustomersTable
+      customers={customers}
+      onEdit={openEditForm}
+      onDelete={setDeletingCustomer}
+    />
+  );
   if (isLoading) {
     content = <TableSkeleton label="Loading customers" />;
   } else if (hasError) {
@@ -204,6 +214,15 @@ export function CustomersView() {
           );
         }}
         customer={editingCustomer}
+      />
+      <DeleteCustomerDialog
+        customer={deletingCustomer}
+        onClose={() => setDeletingCustomer(null)}
+        onDeleted={() => {
+          if (customers.length === 1 && page > 1) setPage(page - 1);
+          setDeletingCustomer(null);
+          setReloadKey((prev) => prev + 1);
+        }}
       />
     </>
   );

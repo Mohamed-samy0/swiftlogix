@@ -11,16 +11,21 @@ import {
 import { getInitials } from "@/lib/get-initials";
 import { formatPhone, formatShortDate } from "@/lib/format";
 import { Button } from "@/components/ui/button";
-import { Pencil } from "lucide-react";
+import { Pencil, Trash2 } from "lucide-react";
 
 type CustomersTableProps = {
   customers: Customer[];
+  onDelete: (customer: Customer) => void;
   onEdit: (customer: Customer) => void;
 };
 
 const HEAD = "text-muted-foreground px-4 text-[13px] font-semibold";
 
-export function CustomersTable({ customers, onEdit }: CustomersTableProps) {
+export function CustomersTable({
+  customers,
+  onEdit,
+  onDelete,
+}: CustomersTableProps) {
   return (
     <Table className="min-w-220 text-[15px]">
       <TableHeader className="bg-[#F8F9FC]">
@@ -74,6 +79,15 @@ export function CustomersTable({ customers, onEdit }: CustomersTableProps) {
                 className="text-muted-foreground"
               >
                 <Pencil className="size-4.5" aria-hidden="true" />
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label={`Delete ${customer.name}`}
+                onClick={() => onDelete(customer)}
+                className="text-muted-foreground"
+              >
+                <Trash2 className="size-4.5" aria-hidden="true" />
               </Button>
             </TableCell>
           </TableRow>

@@ -196,7 +196,11 @@ export function CustomerForm({
           disabled={isSubmitting}
           className="h-11.5 rounded-xl px-5 text-[15px] font-semibold"
         >
-          {isSubmitting ? "Saving..." : "Save customer"}
+          {isSubmitting
+            ? "Saving..."
+            : customer
+              ? "Save changes"
+              : "Save customer"}
         </Button>
       </div>
     </form>
