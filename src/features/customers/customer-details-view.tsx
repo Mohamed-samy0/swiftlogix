@@ -13,6 +13,7 @@ import { ChevronLeft } from "lucide-react";
 import { getInitials } from "@/lib/get-initials";
 import { formatDate } from "@/lib/format";
 import { CustomerContactCard } from "./customer-contact-card";
+import { CustomerStats } from "./customer-stats";
 
 export function CustomerDetailsView() {
   const { id } = useParams<{ id: string }>();
@@ -97,6 +98,9 @@ export function CustomerDetailsView() {
       </header>
       <div className="flex flex-wrap items-start gap-6">
         <CustomerContactCard customer={customer} />
+        <div className="flex min-w-0 flex-[3_1_560px] flex-col gap-6">
+          <CustomerStats customer={customer} />
+        </div>
       </div>
     </div>
   );
