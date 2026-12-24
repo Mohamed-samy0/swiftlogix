@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { Area } from "@/types/area";
-import { apiFetch } from "@/lib/api/client";
+import { ApiError, apiFetch } from "@/lib/api/client";
 
 type CustomerFormProps = {
   areas: Area[];
@@ -31,7 +31,17 @@ export function CustomerForm({ areas, onCancel, onSaved }: CustomerFormProps) {
         body: JSON.stringify(values),
       });
       onSaved();
-    } catch {
+    } catch (error) {
+      const fields = error instanceof ApiError ? error.fields : undefined;
+      if (fields?.phone) {
+        setError("phone", { message: fields.phone[0] });
+        return;
+      }
+      if (fields?.areaId) {
+        setError("areaId", { message: fields.areaId[0] });
+        return;
+      }
+
       setError("root", { message: "Couldn't save the customer. Try again." });
     }
   }
