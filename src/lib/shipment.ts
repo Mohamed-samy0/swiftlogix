@@ -1,5 +1,5 @@
 import { Prisma } from "@/generated/prisma/client";
-import { PaymentStatus } from "./constants";
+import type { PaymentStatus } from "./constants";
 
 export function getPaymentStatus(
   price: Prisma.Decimal,
