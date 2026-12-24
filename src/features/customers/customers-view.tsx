@@ -12,6 +12,8 @@ import { Input } from "@/components/ui/input";
 import { EmptyState } from "@/components/empty-state";
 import { Area } from "@/types/area";
 
+const PAGE_SIZE = 10;
+
 export function CustomersView() {
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -21,6 +23,8 @@ export function CustomersView() {
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [areas, setAreas] = useState<Area[]>([]);
   const [areaId, setAreaId] = useState("");
+  const [total, setTotal] = useState(0);
+  const [page, setPage] = useState(1);
 
   function reload() {
     setIsLoading(true);
@@ -37,11 +41,12 @@ export function CustomersView() {
     let ignore = false;
     async function loadCustomers() {
       try {
-        const data = await apiFetch<{ items: Customer[] }>(
+        const data = await apiFetch<{ items: Customer[]; total: number }>(
           `/api/customers?search=${encodeURIComponent(debouncedSearch)}&areaId=${areaId}`,
         );
         if (ignore) return;
         setCustomers(data.items);
+        setTotal(data.total);
         setIsLoading(false);
         setHasError(false);
       } catch {
@@ -68,6 +73,9 @@ export function CustomersView() {
     }
     loadAreas();
   }, []);
+
+  const from = (page - 1) * PAGE_SIZE + 1;
+  const to = Math.min(page * PAGE_SIZE, total);
 
   let content = <CustomersTable customers={customers} />;
   if (isLoading) {
@@ -126,6 +134,13 @@ export function CustomersView() {
           </select>
         </div>
         <div className="*:rounded-none *:border-0">{content}</div>
+        {!hasError && total > 0 && (
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t px-4 py-3.5">
+            <span className="text-muted-foreground text-sm">
+              Showing {from}–{to} of {total} customers
+            </span>
+          </div>
+        )}
       </section>
     </>
   );
