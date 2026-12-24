@@ -1,19 +1,18 @@
 "use client";
 
-import { apiFetch } from "@/lib/api/client";
-import { Customer } from "@/types/customer";
 import { useEffect, useState } from "react";
-import { CustomersTable } from "./customers-table";
-import { TableSkeleton } from "@/components/table-skeleton";
+import { useSearchParams } from "next/navigation";
+import { Search } from "lucide-react";
+import { apiFetch } from "@/lib/api/client";
+import type { Area } from "@/types/area";
+import type { Customer } from "@/types/customer";
+import { EmptyState } from "@/components/empty-state";
 import { ErrorState } from "@/components/error-state";
 import { PageHeader } from "@/components/page-header";
-import { ChevronLeft, ChevronRight, Search } from "lucide-react";
+import { Pagination } from "@/components/pagination";
+import { TableSkeleton } from "@/components/table-skeleton";
 import { Input } from "@/components/ui/input";
-import { EmptyState } from "@/components/empty-state";
-import { Area } from "@/types/area";
-import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
-import { useSearchParams } from "next/navigation";
+import { CustomersTable } from "./customers-table";
 
 const PAGE_SIZE = 10;
 
@@ -26,7 +25,7 @@ export function CustomersView() {
   const [total, setTotal] = useState(0);
   const searchParams = useSearchParams();
   const page = Number(searchParams.get("page")) || 1;
-  const areaId = searchParams.get("areaId") || "";
+  const areaId = searchParams.get("areaId") ?? "";
   const debouncedSearch = searchParams.get("q") ?? "";
   const [search, setSearch] = useState(debouncedSearch);
 
@@ -64,6 +63,7 @@ export function CustomersView() {
 
   useEffect(() => {
     let ignore = false;
+
     async function loadCustomers() {
       try {
         const data = await apiFetch<{ items: Customer[]; total: number }>(
@@ -96,16 +96,9 @@ export function CustomersView() {
         setAreas([]);
       }
     }
+
     loadAreas();
   }, []);
-
-  const from = (page - 1) * PAGE_SIZE + 1;
-  const to = Math.min(page * PAGE_SIZE, total);
-  const totalPages = Math.ceil(total / PAGE_SIZE);
-  const pageNumbers = Array.from(
-    { length: totalPages },
-    (_, index) => index + 1,
-  );
 
   let content = <CustomersTable customers={customers} />;
   if (isLoading) {
@@ -145,9 +138,7 @@ export function CustomersView() {
               aria-label="Search name, phone or email"
               placeholder="Search name, phone or email"
               value={search}
-              onChange={(event) => {
-                setSearch(event.target.value);
-              }}
+              onChange={(event) => setSearch(event.target.value)}
               className="h-11 rounded-[11px] bg-white pl-10.5 text-[15px]"
             />
           </div>
@@ -155,9 +146,7 @@ export function CustomersView() {
             aria-label="Area"
             className="border-input h-11 rounded-[11px] border bg-white px-3 text-[15px]"
             value={areaId}
-            onChange={(event) => {
-              setAreaId(event.target.value);
-            }}
+            onChange={(event) => setAreaId(event.target.value)}
           >
             <option value="">All areas</option>
             {areas.map((area) => (
@@ -169,48 +158,13 @@ export function CustomersView() {
         </div>
         <div className="*:rounded-none *:border-0">{content}</div>
         {!hasError && total > 0 && (
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t px-4 py-3.5">
-            <span className="text-muted-foreground text-sm">
-              Showing {from}–{to} of {total} customers
-            </span>
-            <div className="flex gap-1.5">
-              <Button
-                variant="outline"
-                aria-label="Previous page"
-                disabled={page === 1}
-                onClick={() => setPage(page - 1)}
-                className="size-10 rounded-[10px] bg-white"
-              >
-                <ChevronLeft className="size-4.5" aria-hidden="true" />
-              </Button>
-              {pageNumbers.map((pageNumber) => (
-                <Button
-                  key={pageNumber}
-                  variant="outline"
-                  aria-label={`Page ${pageNumber}`}
-                  aria-current={pageNumber === page ? "page" : undefined}
-                  onClick={() => setPage(pageNumber)}
-                  className={cn(
-                    "size-10 rounded-[10px] text-base",
-                    pageNumber === page
-                      ? "border-0 bg-[#0F1B3D] font-semibold text-white hover:bg-[#0F1B3D] hover:text-white"
-                      : "bg-white font-normal",
-                  )}
-                >
-                  {pageNumber}
-                </Button>
-              ))}
-              <Button
-                variant="outline"
-                aria-label="Next page"
-                disabled={page === totalPages}
-                onClick={() => setPage(page + 1)}
-                className="size-10 rounded-[10px] bg-white"
-              >
-                <ChevronRight className="size-4.5" aria-hidden="true" />
-              </Button>
-            </div>
-          </div>
+          <Pagination
+            page={page}
+            pageSize={PAGE_SIZE}
+            total={total}
+            label="customers"
+            onPageChange={setPage}
+          />
         )}
       </section>
     </>
