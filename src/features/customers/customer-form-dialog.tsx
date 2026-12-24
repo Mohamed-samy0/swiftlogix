@@ -5,8 +5,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { CustomerForm } from "./customer-form";
-import { Area } from "@/types/area";
-import { Customer } from "@/types/customer";
+import type { Area } from "@/types/area";
+import type { Customer } from "@/types/customer";
 
 type CustomerFormDialogProps = {
   open: boolean;

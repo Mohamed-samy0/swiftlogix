@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { Area } from "@/types/area";
 import { ApiError, apiFetch } from "@/lib/api/client";
-import { Customer } from "@/types/customer";
+import type { Customer } from "@/types/customer";
 
 type CustomerFormProps = {
   areas: Area[];

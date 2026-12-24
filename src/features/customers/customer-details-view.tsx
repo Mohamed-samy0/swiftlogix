@@ -9,14 +9,14 @@ import { EmptyState } from "@/components/empty-state";
 import { ErrorState } from "@/components/error-state";
 import { TableSkeleton } from "@/components/table-skeleton";
 import Link from "next/link";
-import { ChevronLeft, Pencil } from "lucide-react";
+import { ChevronLeft, Pencil, Plus } from "lucide-react";
 import { getInitials } from "@/lib/get-initials";
 import { formatDate } from "@/lib/format";
 import { CustomerContactCard } from "./customer-contact-card";
 import { CustomerStats } from "./customer-stats";
 import { CustomerShipmentsTable } from "./customer-shipments-table";
 import { CustomerFormDialog } from "./customer-form-dialog";
-import { Area } from "@/types/area";
+import type { Area } from "@/types/area";
 import { toast } from "sonner";
 import { DeleteCustomerDialog } from "./delete-customer-dialog";
 
@@ -121,15 +121,26 @@ export function CustomerDetailsView() {
           </div>
         </div>
 
-        <Button
-          variant="outline"
-          disabled={areas.length === 0}
-          onClick={() => setIsFormOpen(true)}
-          className="h-11.5 gap-2 rounded-xl border-[1.5px] bg-white px-4.5 text-[15px] font-semibold"
-        >
-          <Pencil className="size-4.5" aria-hidden="true" />
-          Edit
-        </Button>
+        <div className="flex flex-wrap gap-2.5">
+          <Button
+            variant="outline"
+            disabled={areas.length === 0}
+            onClick={() => setIsFormOpen(true)}
+            className="h-11.5 gap-2 rounded-xl border-[1.5px] bg-white px-4.5 text-[15px] font-semibold"
+          >
+            <Pencil className="size-4.5" aria-hidden="true" />
+            Edit
+          </Button>
+          <Button
+            asChild
+            className="h-11.5 gap-2 rounded-xl px-5 text-[15px] font-semibold"
+          >
+            <Link href={`/shipments/new?customerId=${customer.id}`}>
+              <Plus className="size-4.5" aria-hidden="true" />
+              New shipment for {customer.name.split(" ")[0]}
+            </Link>
+          </Button>
+        </div>
       </header>
       <div className="flex flex-wrap items-start gap-6">
         <CustomerContactCard
