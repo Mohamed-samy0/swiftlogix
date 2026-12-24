@@ -8,3 +8,11 @@ export function formatShortDate(date: string): string {
     month: "short",
   });
 }
+
+export function formatDate(data: string): string {
+  return new Date(data).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+}

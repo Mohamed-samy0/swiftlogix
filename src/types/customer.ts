@@ -1,3 +1,5 @@
+import type { PaymentStatus, ShipmentStatus } from "@/lib/constants";
+
 export type Customer = {
   id: number;
   name: string;
@@ -9,4 +11,20 @@ export type Customer = {
   shipmentCount: number;
   totalPaid: string;
   createdAt: string;
+};
+
+export type CustomerShipment = {
+  id: number;
+  trackingNumber: string;
+  description: string;
+  status: ShipmentStatus;
+  price: string;
+  paid: string;
+  paymentStatus: PaymentStatus;
+  createdAt: string;
+};
+
+export type CustomerDetails = Customer & {
+  shipments: CustomerShipment[];
+  stillOwed: string;
 };

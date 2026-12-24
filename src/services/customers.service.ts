@@ -212,6 +212,8 @@ export async function getCustomer(id: number) {
 
   return {
     ...customer,
+    areaName: customer.area.name,
+    shipmentCount: customer.shipments.length,
     shipments,
     totalPaid,
     stillOwed: toMoney(stillOwed),

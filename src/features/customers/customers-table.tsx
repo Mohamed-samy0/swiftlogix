@@ -12,6 +12,7 @@ import { getInitials } from "@/lib/get-initials";
 import { formatPhone, formatShortDate } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 import { Pencil, Trash2 } from "lucide-react";
+import Link from "next/link";
 
 type CustomersTableProps = {
   customers: Customer[];
@@ -50,7 +51,12 @@ export function CustomersTable({
                   {getInitials(customer.name)}
                 </span>
                 <div className="flex min-w-0 flex-col gap-0.5">
-                  <span className="font-semibold">{customer.name}</span>
+                  <Link
+                    href={`/customers/${customer.id}`}
+                    className="font-semibold hover:underline"
+                  >
+                    {customer.name}
+                  </Link>
                   <span className="text-muted-foreground text-[13px]">
                     {customer.email ?? "No email"}
                   </span>
