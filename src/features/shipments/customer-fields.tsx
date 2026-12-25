@@ -12,6 +12,7 @@ const SELECT =
 type CustomerFieldsProps = {
   customers: Customer[];
   areas: Area[];
+  onCustomerChange: (customerId: number) => void;
   register: UseFormRegister<ShipmentInput>;
   errors: FieldErrors<ShipmentInput>;
 };
@@ -19,6 +20,7 @@ type CustomerFieldsProps = {
 export function CustomerFields({
   customers,
   areas,
+  onCustomerChange,
   register,
   errors,
 }: CustomerFieldsProps) {
@@ -38,7 +40,10 @@ export function CustomerFields({
               errors.customerId ? "customerId-error" : undefined
             }
             className={SELECT}
-            {...register("customerId", { valueAsNumber: true })}
+            {...register("customerId", {
+              valueAsNumber: true,
+              onChange: (event) => onCustomerChange(Number(event.target.value)),
+            })}
           >
             <option value="">Choose a customer</option>
             {customers.map((customer) => (

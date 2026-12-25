@@ -15,6 +15,8 @@ export function ShipmentForm() {
   const {
     register,
     handleSubmit,
+    setValue,
+    resetField,
     formState: { errors },
   } = useForm({
     resolver: zodResolver(shipmentSchema),
@@ -27,6 +29,17 @@ export function ShipmentForm() {
   const customers = customersRequest.data?.items ?? [];
   const areasRequest = useApi<{ areas: Area[] }>("/api/areas");
   const areas = areasRequest.data?.areas ?? [];
+
+  function fillArea(customerId: number) {
+    const customer = customers.find((item) => item.id === customerId);
+    const area = areas.find((item) => item.id === customer?.areaId);
+
+    if (area?.isActive) {
+      setValue("areaId", area.id, { shouldValidate: true });
+    } else {
+      resetField("areaId");
+    }
+  }
 
   function onSubmit(values: ShipmentInput) {
     console.log(values);
@@ -41,6 +54,7 @@ export function ShipmentForm() {
       <CustomerFields
         customers={customers}
         areas={areas}
+        onCustomerChange={fillArea}
         register={register}
         errors={errors}
       />
