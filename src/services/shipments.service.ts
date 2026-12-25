@@ -150,7 +150,11 @@ export async function getShipment(id: number) {
   };
 }
 
-export async function changeShipmentStatus(id: number, status: ShipmentStatus) {
+export async function changeShipmentStatus(
+  id: number,
+  status: ShipmentStatus,
+  reason?: string,
+) {
   const shipment = await prisma.shipment.findUnique({ where: { id } });
   if (!shipment) throw new NotFoundError("Shipment");
 
@@ -166,7 +170,7 @@ export async function changeShipmentStatus(id: number, status: ShipmentStatus) {
       where: { id, status: shipment.status },
       data: {
         status,
-        statusHistory: { create: { status } },
+        statusHistory: { create: { status, reason } },
       },
     });
   } catch (error) {

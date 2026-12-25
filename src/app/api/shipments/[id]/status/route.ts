@@ -10,9 +10,9 @@ export const POST = handle(async (request, context) => {
   await requireUser();
   const { id } = await context.params;
   const shipmentId = parseId(id);
-  const { status } = await parseBody(request, shipmentStatusSchema);
+  const { status, reason } = await parseBody(request, shipmentStatusSchema);
 
-  await changeShipmentStatus(shipmentId, status);
+  await changeShipmentStatus(shipmentId, status, reason);
 
   const shipment = await getShipment(shipmentId);
   return Response.json({ shipment });

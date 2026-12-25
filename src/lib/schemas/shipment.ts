@@ -31,4 +31,5 @@ export type ShipmentUpdateInput = z.infer<typeof shipmentUpdateSchema>;
 
 export const shipmentStatusSchema = z.object({
   status: z.enum(SHIPMENT_STATUSES, "Choose a valid status"),
+  reason: z.string().trim().max(200, "Reason is too long").optional(),
 });
