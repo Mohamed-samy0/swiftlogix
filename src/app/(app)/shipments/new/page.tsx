@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
 import { ShipmentSummary } from "@/features/shipments/shipment-summary";
+import { ShipmentForm } from "@/features/shipments/shipment-form";
 
 export default function NewShipmentPage() {
   return (
@@ -16,9 +17,7 @@ export default function NewShipmentPage() {
         New shipment
       </h1>
       <div className="flex flex-wrap items-start gap-6">
-        <section className="flex-[3_1_460px] rounded-[18px] border bg-white p-7">
-          Form
-        </section>
+        <ShipmentForm />
         <ShipmentSummary deliverTo={null} />
       </div>
     </div>
