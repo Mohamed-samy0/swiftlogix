@@ -45,6 +45,8 @@ export function CustomersView() {
   );
   const customers = data?.items ?? [];
   const total = data?.total ?? 0;
+  const lastPage = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const isPastLastPage = !!data && !isUpdating && page > lastPage;
 
   const areasRequest = useApi<{ areas: Area[] }>("/api/areas");
   const areas = areasRequest.data?.areas ?? [];
@@ -85,6 +87,14 @@ export function CustomersView() {
     return () => clearTimeout(timer);
   }, [draft, searchParams]);
 
+  useEffect(() => {
+    if (!isPastLastPage) return;
+
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("page", String(lastPage));
+    window.history.replaceState(null, "", `?${params.toString()}`);
+  }, [isPastLastPage, lastPage, searchParams]);
+
   let content = (
     <CustomersTable
       customers={customers}
@@ -92,7 +102,7 @@ export function CustomersView() {
       onDelete={setDeletingCustomer}
     />
   );
-  if (isLoading || (isUpdating && customers.length === 0)) {
+  if (isLoading || isPastLastPage || (isUpdating && customers.length === 0)) {
     content = <TableSkeleton label="Loading customers" />;
   } else if (error) {
     content = <ErrorState title="Customers didn't load" onRetry={reload} />;
