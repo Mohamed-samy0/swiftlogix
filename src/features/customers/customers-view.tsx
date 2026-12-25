@@ -17,6 +17,7 @@ import { CustomerFormDialog } from "./customer-form-dialog";
 import { toast } from "sonner";
 import { DeleteCustomerDialog } from "./delete-customer-dialog";
 import { useApi } from "@/hooks/use-api";
+import { cn } from "@/lib/utils";
 
 const PAGE_SIZE = 10;
 
@@ -35,7 +36,7 @@ export function CustomersView() {
 
   if (draft === debouncedSearch) setDraft(null);
 
-  const { data, error, isLoading, reload } = useApi<{
+  const { data, error, isLoading, reload, isUpdating } = useApi<{
     items: Customer[];
     total: number;
   }>(
@@ -154,7 +155,15 @@ export function CustomersView() {
             ))}
           </select>
         </div>
-        <div className="*:rounded-none *:border-0">{content}</div>
+        <div
+          aria-busy={isUpdating}
+          className={cn(
+            "*:rounded-none *:border-0",
+            isUpdating && "opacity-50",
+          )}
+        >
+          {content}
+        </div>
         {!error && total > 0 && (
           <Pagination
             page={page}

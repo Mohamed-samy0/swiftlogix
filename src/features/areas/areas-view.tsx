@@ -16,6 +16,7 @@ import { AreaForm } from "./area-form";
 import { toast } from "sonner";
 import { DeleteAreaDialog } from "./delete-area-dialog";
 import { useApi } from "@/hooks/use-api";
+import { cn } from "@/lib/utils";
 
 export function AreasView() {
   const [search, setSearch] = useState("");
@@ -24,9 +25,9 @@ export function AreasView() {
   const [editingArea, setEditingArea] = useState<Area | null>(null);
   const [deletingArea, setDeletingArea] = useState<Area | null>(null);
 
-  const { data, error, isLoading, reload } = useApi<{ areas: Area[] }>(
-    `/api/areas?search=${encodeURIComponent(debouncedSearch)}`,
-  );
+  const { data, error, isLoading, reload, isUpdating } = useApi<{
+    areas: Area[];
+  }>(`/api/areas?search=${encodeURIComponent(debouncedSearch)}`);
   const areas = data?.areas ?? [];
 
   function openCreateForm() {
@@ -114,7 +115,15 @@ export function AreasView() {
             />
           </div>
         </div>
-        <div className="*:rounded-none *:border-0">{content}</div>
+        <div
+          aria-busy={isUpdating}
+          className={cn(
+            "*:rounded-none *:border-0",
+            isUpdating && "opacity-50",
+          )}
+        >
+          {content}
+        </div>
       </section>
       <Dialog open={isFormOpen} onOpenChange={setIsFormOpen}>
         <DialogContent className="gap-5 rounded-[20px] p-6 sm:max-w-120">
