@@ -1,6 +1,12 @@
 import { requireUser } from "@/lib/auth";
 import { SHIPMENT_STATUSES } from "@/lib/constants";
-import { getPagination, handle, parseBody, parseId } from "@/lib/http";
+import {
+  getPagination,
+  handle,
+  parseBody,
+  parseDate,
+  parseId,
+} from "@/lib/http";
 import { shipmentSchema } from "@/lib/schemas/shipment";
 import { createShipment, listShipments } from "@/services/shipments.service";
 
@@ -21,12 +27,16 @@ export const GET = handle(async (request) => {
   const areaId = areaIdParam ? parseId(areaIdParam) : undefined;
 
   const search = searchParams.get("search")?.trim() || "";
+  const from = parseDate(searchParams.get("from"));
+  const before = parseDate(searchParams.get("before"));
 
   const { page, pageSize, skip, take } = getPagination(request);
   const { items, total } = await listShipments(skip, take, {
     search,
     status,
     areaId,
+    from,
+    before,
   });
   return Response.json({ items, total, page, pageSize });
 });

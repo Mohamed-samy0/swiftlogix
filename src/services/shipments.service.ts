@@ -15,6 +15,8 @@ type ShipmentFilters = {
   search: string;
   status?: ShipmentStatus;
   areaId?: number;
+  from?: Date;
+  before?: Date;
 };
 
 export async function createShipment(data: ShipmentInput) {
@@ -56,6 +58,7 @@ export async function listShipments(
   const where: Prisma.ShipmentWhereInput = {
     status: filters.status,
     areaId: filters.areaId,
+    createdAt: { gte: filters.from, lt: filters.before },
     OR: [
       { customer: { name: { contains: filters.search, mode: "insensitive" } } },
       { number: parseTrackingNumber(filters.search) },
