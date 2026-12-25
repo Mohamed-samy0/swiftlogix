@@ -26,11 +26,14 @@ export function CustomersView() {
   const page = Number(searchParams.get("page")) || 1;
   const areaId = searchParams.get("areaId") ?? "";
   const debouncedSearch = searchParams.get("q") ?? "";
-  const [search, setSearch] = useState(debouncedSearch);
   const [editingCustomer, setEditingCustomer] = useState<Customer | null>(null);
   const [deletingCustomer, setDeletingCustomer] = useState<Customer | null>(
     null,
   );
+  const [draft, setDraft] = useState<string | null>(null);
+  const search = draft ?? debouncedSearch;
+
+  if (draft === debouncedSearch) setDraft(null);
 
   const { data, error, isLoading, reload } = useApi<{
     items: Customer[];
@@ -68,17 +71,17 @@ export function CustomersView() {
   }
 
   useEffect(() => {
-    if (search === debouncedSearch) return;
+    if (draft === null) return;
 
     const timer = setTimeout(() => {
       const params = new URLSearchParams(searchParams.toString());
-      params.set("q", search);
+      params.set("q", draft);
       params.set("page", "1");
       window.history.replaceState(null, "", `?${params.toString()}`);
     }, 300);
 
     return () => clearTimeout(timer);
-  }, [search, debouncedSearch, searchParams]);
+  }, [draft, searchParams]);
 
   let content = (
     <CustomersTable
@@ -133,7 +136,7 @@ export function CustomersView() {
               aria-label="Search name, phone or email"
               placeholder="Search name, phone or email"
               value={search}
-              onChange={(event) => setSearch(event.target.value)}
+              onChange={(event) => setDraft(event.target.value)}
               className="h-11 rounded-[11px] bg-white pl-10.5 text-[15px]"
             />
           </div>
