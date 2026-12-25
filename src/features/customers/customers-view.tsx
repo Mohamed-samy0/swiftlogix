@@ -18,13 +18,14 @@ import { toast } from "sonner";
 import { DeleteCustomerDialog } from "./delete-customer-dialog";
 import { useApi } from "@/hooks/use-api";
 import { cn } from "@/lib/utils";
+import { parsePage } from "@/lib/parse-page";
 
 const PAGE_SIZE = 10;
 
 export function CustomersView() {
   const [isFormOpen, setIsFormOpen] = useState(false);
   const searchParams = useSearchParams();
-  const page = Number(searchParams.get("page")) || 1;
+  const page = parsePage(searchParams.get("page"));
   const areaId = searchParams.get("areaId") ?? "";
   const debouncedSearch = searchParams.get("q") ?? "";
   const [editingCustomer, setEditingCustomer] = useState<Customer | null>(null);
