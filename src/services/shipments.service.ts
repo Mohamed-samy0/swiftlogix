@@ -171,3 +171,34 @@ export async function changeShipmentStatus(id: number, status: ShipmentStatus) {
     throw error;
   }
 }
+
+export async function deleteShipment(id: number) {
+  const shipment = await prisma.shipment.findUnique({
+    where: { id },
+    include: { _count: { select: { payments: true } } },
+  });
+
+  if (!shipment) throw new NotFoundError("Shipment");
+
+  if (shipment.status !== "PENDING") {
+    throw new ConflictError("Only pending shipments can be deleted");
+  }
+
+  if (shipment._count.payments > 0) {
+    throw new ConflictError("Shipment has payments");
+  }
+
+  try {
+    await prisma.shipment.delete({ where: { id, status: "PENDING" } });
+  } catch (error) {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2025"
+    ) {
+      throw new ConflictError(
+        "This shipment changed. Reload to see its current status.",
+      );
+    }
+    throw error;
+  }
+}
