@@ -12,6 +12,7 @@ import { useSearchParams } from "next/navigation";
 import { parsePage } from "@/lib/parse-page";
 import { Pagination } from "@/components/pagination";
 import { cn } from "@/lib/utils";
+import { useEffect } from "react";
 
 const PAGE_SIZE = 8;
 
@@ -24,6 +25,8 @@ export function ShipmentsView() {
   }>(`/api/shipments?pageSize=${PAGE_SIZE}&page=${page}`);
   const shipments = data?.items ?? [];
   const total = data?.total ?? 0;
+  const lastPage = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const isPastLastPage = !!data && !isUpdating && page > lastPage;
 
   function setPage(newPage: number) {
     const params = new URLSearchParams(searchParams.toString());
@@ -31,9 +34,17 @@ export function ShipmentsView() {
     window.history.replaceState(null, "", `?${params.toString()}`);
   }
 
+  useEffect(() => {
+    if (!isPastLastPage) return;
+
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("page", String(lastPage));
+    window.history.replaceState(null, "", `?${params.toString()}`);
+  }, [isPastLastPage, lastPage, searchParams]);
+
   let content = <ShipmentsTable shipments={shipments} />;
 
-  if (isLoading) {
+  if (isLoading || isPastLastPage || (isUpdating && shipments.length === 0)) {
     content = <TableSkeleton label="Loading shipments" />;
   } else if (error) {
     content = <ErrorState title="Shipments didn't load" onRetry={reload} />;
