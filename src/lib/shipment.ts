@@ -5,9 +5,9 @@ export function getPaymentStatus(
   price: Prisma.Decimal,
   paid: Prisma.Decimal,
 ): PaymentStatus {
+  if (paid.greaterThanOrEqualTo(price)) return "PAID";
   if (paid.isZero()) return "UNPAID";
-  if (paid.lessThan(price)) return "PARTIAL";
-  return "PAID";
+  return "PARTIAL";
 }
 
 export function toTrackingNumber(number: number): string {
