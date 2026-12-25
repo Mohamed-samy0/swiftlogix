@@ -13,6 +13,7 @@ type CustomerFieldsProps = {
   customers: Customer[];
   areas: Area[];
   onCustomerChange: (customerId: number) => void;
+  onAreaChange: (areaId: number) => void;
   register: UseFormRegister<ShipmentInput>;
   errors: FieldErrors<ShipmentInput>;
 };
@@ -21,6 +22,7 @@ export function CustomerFields({
   customers,
   areas,
   onCustomerChange,
+  onAreaChange,
   register,
   errors,
 }: CustomerFieldsProps) {
@@ -67,7 +69,10 @@ export function CustomerFields({
             aria-invalid={!!errors.areaId}
             aria-describedby="areaId-help"
             className={SELECT}
-            {...register("areaId", { valueAsNumber: true })}
+            {...register("areaId", {
+              valueAsNumber: true,
+              onChange: (event) => onAreaChange(Number(event.target.value)),
+            })}
           >
             <option value="">Choose an area</option>
             {areas

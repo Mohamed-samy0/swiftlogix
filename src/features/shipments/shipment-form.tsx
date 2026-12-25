@@ -30,14 +30,25 @@ export function ShipmentForm() {
   const areasRequest = useApi<{ areas: Area[] }>("/api/areas");
   const areas = areasRequest.data?.areas ?? [];
 
+  function fillPrice(areaId: number) {
+    const area = areas.find((item) => item.id === areaId);
+    if (area) {
+      setValue("price", Number(area.deliveryFee), { shouldValidate: true });
+    } else {
+      resetField("price");
+    }
+  }
+
   function fillArea(customerId: number) {
     const customer = customers.find((item) => item.id === customerId);
     const area = areas.find((item) => item.id === customer?.areaId);
 
     if (area?.isActive) {
       setValue("areaId", area.id, { shouldValidate: true });
+      fillPrice(area.id);
     } else {
       resetField("areaId");
+      resetField("price");
     }
   }
 
@@ -55,6 +66,7 @@ export function ShipmentForm() {
         customers={customers}
         areas={areas}
         onCustomerChange={fillArea}
+        onAreaChange={fillPrice}
         register={register}
         errors={errors}
       />
