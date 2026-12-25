@@ -56,6 +56,7 @@ model Customer {
   createdAt DateTime   @default(now())
   updatedAt DateTime   @updatedAt
   shipments Shipment[]
+  @@index([areaId])
 }
 
 model Shipment {
@@ -73,6 +74,10 @@ model Shipment {
   updatedAt     DateTime        @updatedAt
   statusHistory StatusHistory[]
   payments      Payment[]
+  @@index([status])
+  @@index([createdAt])
+  @@index([customerId])
+  @@index([areaId])
 }
 
 model StatusHistory {
@@ -82,6 +87,7 @@ model StatusHistory {
   status     ShipmentStatus
   reason     String?
   changedAt  DateTime       @default(now())
+  @@index([shipmentId])
 }
 
 model Payment {
@@ -93,4 +99,6 @@ model Payment {
   paidAt     DateTime      @default(now())
   note       String?
   createdAt  DateTime      @default(now())
+  @@index([shipmentId])
+  @@index([paidAt])
 }
