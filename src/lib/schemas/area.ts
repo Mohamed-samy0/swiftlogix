@@ -8,7 +8,8 @@ export const areaSchema = z.object({
   city: z.string("City is required").trim().min(1, "City is required"),
   deliveryFee: z
     .number("Delivery fee must be 0 or more")
-    .min(0, "Delivery fee must be 0 or more"),
+    .min(0, "Delivery fee must be 0 or more")
+    .max(99999999.99, "Delivery fee is too big"),
   isActive: z.boolean(),
 });
 

@@ -91,3 +91,10 @@ export function parseId(value: string): number {
   if (!Number.isInteger(id) || id < 1 || id > MAX_ID) throw new NotFoundError();
   return id;
 }
+
+export function parseDate(value: string | null): Date | undefined {
+  if (!value) return undefined;
+
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? undefined : date;
+}
