@@ -6,6 +6,10 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { shipmentSchema, type ShipmentInput } from "@/lib/schemas/shipment";
 import { Button } from "@/components/ui/button";
 import { ParcelFields } from "./parcel-fields";
+import { useApi } from "@/hooks/use-api";
+import type { Area } from "@/types/area";
+import type { Customer } from "@/types/customer";
+import { CustomerFields } from "./customer-fields";
 
 export function ShipmentForm() {
   const {
@@ -17,6 +21,13 @@ export function ShipmentForm() {
     defaultValues: { description: "" },
   });
 
+  const customersRequest = useApi<{ items: Customer[] }>(
+    "/api/customers?pageSize=50",
+  );
+  const customers = customersRequest.data?.items ?? [];
+  const areasRequest = useApi<{ areas: Area[] }>("/api/areas");
+  const areas = areasRequest.data?.areas ?? [];
+
   function onSubmit(values: ShipmentInput) {
     console.log(values);
   }
@@ -27,6 +38,12 @@ export function ShipmentForm() {
       noValidate
       className="flex flex-[3_1_460px] flex-col gap-5.5 rounded-[18px] border bg-white p-7"
     >
+      <CustomerFields
+        customers={customers}
+        areas={areas}
+        register={register}
+        errors={errors}
+      />
       <ParcelFields register={register} errors={errors} />
 
       <div className="flex flex-wrap justify-end gap-2.5 pt-1.5">
