@@ -1,6 +1,8 @@
 import { ValidationError } from "@/lib/errors";
+import { sumDecimals, toMoney } from "@/lib/money";
 import { prisma } from "@/lib/prisma";
 import type { ShipmentInput } from "@/lib/schemas/shipment";
+import { getPaymentStatus, toTrackingNumber } from "@/lib/shipment";
 import "server-only";
 
 export async function createShipment(data: ShipmentInput) {
@@ -32,4 +34,39 @@ export async function createShipment(data: ShipmentInput) {
       statusHistory: { create: { status: "PENDING" } },
     },
   });
+}
+
+export async function listShipments(skip: number, take: number) {
+  const [shipments, total] = await Promise.all([
+    prisma.shipment.findMany({
+      skip,
+      take,
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      include: {
+        customer: { select: { name: true, phone: true } },
+        area: { select: { name: true } },
+        payments: { select: { amount: true } },
+      },
+    }),
+    prisma.shipment.count(),
+  ]);
+
+  const items = shipments.map((shipment) => {
+    const paid = sumDecimals(
+      shipment.payments.map((payment) => payment.amount),
+    );
+    return {
+      id: shipment.id,
+      trackingNumber: toTrackingNumber(shipment.number),
+      customerName: shipment.customer.name,
+      customerPhone: shipment.customer.phone,
+      areaName: shipment.area.name,
+      status: shipment.status,
+      price: toMoney(shipment.price),
+      paymentStatus: getPaymentStatus(shipment.price, paid),
+      createdAt: shipment.createdAt,
+    };
+  });
+
+  return { items, total };
 }
