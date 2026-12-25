@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/page-header";
-import { EmptyState } from "@/components/empty-state";
+import { ShipmentsView } from "@/features/shipments/shipments-view";
 
 export default function ShipmentsPage() {
   return (
@@ -22,18 +22,7 @@ export default function ShipmentsPage() {
           </Button>
         }
       />
-      <EmptyState
-        title="No shipments yet"
-        description="Create your first shipment and track it from pickup to delivery."
-        action={
-          <Button
-            asChild
-            className="h-11 rounded-xl px-4.5 text-[15px] font-semibold"
-          >
-            <Link href="/shipments/new">New shipment</Link>
-          </Button>
-        }
-      />
+      <ShipmentsView />
     </>
   );
 }

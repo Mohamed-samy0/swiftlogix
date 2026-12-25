@@ -1,0 +1,49 @@
+"use client";
+
+import Link from "next/link";
+import type { ShipmentListItem } from "@/types/shipment";
+import { useApi } from "@/hooks/use-api";
+import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/empty-state";
+import { ErrorState } from "@/components/error-state";
+import { TableSkeleton } from "@/components/table-skeleton";
+import { ShipmentsTable } from "./shipments-table";
+
+const PAGE_SIZE = 8;
+
+export function ShipmentsView() {
+  const { data, error, isLoading, reload } = useApi<{
+    items: ShipmentListItem[];
+    total: number;
+  }>(`/api/shipments?pageSize=${PAGE_SIZE}`);
+  const shipments = data?.items ?? [];
+
+  let content = <ShipmentsTable shipments={shipments} />;
+
+  if (isLoading) {
+    content = <TableSkeleton label="Loading shipments" />;
+  } else if (error) {
+    content = <ErrorState title="Shipments didn't load" onRetry={reload} />;
+  } else if (shipments.length === 0) {
+    content = (
+      <EmptyState
+        title="No shipments yet"
+        description="Create your first shipment and track it from pickup to delivery."
+        action={
+          <Button
+            asChild
+            className="h-11 rounded-xl px-4.5 text-[15px] font-semibold"
+          >
+            <Link href="/shipments/new">New shipment</Link>
+          </Button>
+        }
+      />
+    );
+  }
+
+  return (
+    <section className="overflow-hidden rounded-[18px] border bg-white">
+      <div className="*:rounded-none *:border-0">{content}</div>
+    </section>
+  );
+}
