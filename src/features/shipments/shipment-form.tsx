@@ -10,6 +10,10 @@ import { useApi } from "@/hooks/use-api";
 import type { Area } from "@/types/area";
 import type { Customer } from "@/types/customer";
 import { CustomerFields } from "./customer-fields";
+import { useRouter } from "next/navigation";
+import { ApiError, apiFetch } from "@/lib/api/client";
+import { toast } from "sonner";
+import { FieldError } from "@/components/field-error";
 
 export function ShipmentForm() {
   const {
@@ -17,11 +21,14 @@ export function ShipmentForm() {
     handleSubmit,
     setValue,
     resetField,
-    formState: { errors },
+    setError,
+    formState: { errors, isSubmitting, isSubmitSuccessful },
   } = useForm({
     resolver: zodResolver(shipmentSchema),
     defaultValues: { description: "" },
   });
+
+  const router = useRouter();
 
   const customersRequest = useApi<{ items: Customer[] }>(
     "/api/customers?pageSize=50",
@@ -52,8 +59,26 @@ export function ShipmentForm() {
     }
   }
 
-  function onSubmit(values: ShipmentInput) {
-    console.log(values);
+  async function onSubmit(values: ShipmentInput) {
+    try {
+      await apiFetch("/api/shipments", {
+        method: "POST",
+        body: JSON.stringify(values),
+      });
+      toast.success("Shipment created");
+      router.push("/shipments");
+    } catch (error) {
+      const fields = error instanceof ApiError ? error.fields : undefined;
+      if (fields?.customerId) {
+        setError("customerId", { message: fields.customerId[0] });
+        return;
+      }
+      if (fields?.areaId) {
+        setError("areaId", { message: fields.areaId[0] });
+        return;
+      }
+      setError("root", { message: "Couldn't create the shipment. Try again." });
+    }
   }
 
   return (
@@ -71,6 +96,7 @@ export function ShipmentForm() {
         errors={errors}
       />
       <ParcelFields register={register} errors={errors} />
+      <FieldError id="form-error" message={errors.root?.message} />
 
       <div className="flex flex-wrap justify-end gap-2.5 pt-1.5">
         <Button
@@ -82,9 +108,10 @@ export function ShipmentForm() {
         </Button>
         <Button
           type="submit"
+          disabled={isSubmitting || isSubmitSuccessful}
           className="h-12 rounded-lg px-5.5 text-[15px] font-semibold"
         >
-          Create shipment
+          {isSubmitting ? "Creating..." : "Create shipment"}
         </Button>
       </div>
     </form>
