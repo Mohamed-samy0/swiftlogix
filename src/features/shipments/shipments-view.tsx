@@ -65,6 +65,13 @@ export function ShipmentsView() {
     content = <TableSkeleton label="Loading shipments" />;
   } else if (error) {
     content = <ErrorState title="Shipments didn't load" onRetry={reload} />;
+  } else if (shipments.length === 0 && (status || areaId)) {
+    content = (
+      <EmptyState
+        title="No shipments found"
+        description="Try another status or area."
+      />
+    );
   } else if (shipments.length === 0) {
     content = (
       <EmptyState
