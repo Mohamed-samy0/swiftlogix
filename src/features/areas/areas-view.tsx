@@ -65,7 +65,7 @@ export function AreasView() {
       onDelete={setDeletingArea}
     />
   );
-  if (isLoading) {
+  if (isLoading || (isUpdating && areas.length === 0)) {
     content = <TableSkeleton label="Loading areas" />;
   } else if (error) {
     content = <ErrorState title="Areas didn't load" onRetry={reload} />;

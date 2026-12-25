@@ -91,7 +91,7 @@ export function CustomersView() {
       onDelete={setDeletingCustomer}
     />
   );
-  if (isLoading) {
+  if (isLoading || (isUpdating && customers.length === 0)) {
     content = <TableSkeleton label="Loading customers" />;
   } else if (error) {
     content = <ErrorState title="Customers didn't load" onRetry={reload} />;
