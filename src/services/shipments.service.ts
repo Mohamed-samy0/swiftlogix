@@ -1,6 +1,6 @@
 import { Prisma } from "@/generated/prisma/client";
 import type { ShipmentStatus } from "@/lib/constants";
-import { ValidationError } from "@/lib/errors";
+import { NotFoundError, ValidationError } from "@/lib/errors";
 import { sumDecimals, toMoney } from "@/lib/money";
 import { prisma } from "@/lib/prisma";
 import type { ShipmentInput } from "@/lib/schemas/shipment";
@@ -98,4 +98,43 @@ export async function listShipments(
   });
 
   return { items, total };
+}
+
+export async function getShipment(id: number) {
+  const shipment = await prisma.shipment.findUnique({
+    where: { id },
+    include: {
+      customer: {
+        select: { id: true, name: true, phone: true, address: true },
+      },
+      area: { select: { name: true } },
+      statusHistory: { orderBy: { changedAt: "asc" } },
+      payments: { orderBy: { paidAt: "asc" } },
+    },
+  });
+
+  if (!shipment) throw new NotFoundError("Shipment");
+
+  const paid = sumDecimals(shipment.payments.map((payment) => payment.amount));
+
+  return {
+    id: shipment.id,
+    trackingNumber: toTrackingNumber(shipment.number),
+    status: shipment.status,
+    description: shipment.description,
+    weightKg: shipment.weightKg.toFixed(2),
+    createdAt: shipment.createdAt,
+    customer: shipment.customer,
+    areaId: shipment.areaId,
+    areaName: shipment.area.name,
+    statusHistory: shipment.statusHistory,
+    price: toMoney(shipment.price),
+    paid: toMoney(paid),
+    remaining: toMoney(shipment.price.minus(paid)),
+    paymentStatus: getPaymentStatus(shipment.price, paid),
+    payments: shipment.payments.map((payment) => ({
+      ...payment,
+      amount: toMoney(payment.amount),
+    })),
+  };
 }
