@@ -30,7 +30,7 @@ export async function createShipment(data: ShipmentInput) {
 
   if (!area || !area.isActive) {
     throw new ValidationError(
-      { areaId: ["This area is not active. Choose another one."] },
+      { areaId: ["Choose an active area"] },
       "Invalid request body",
     );
   }

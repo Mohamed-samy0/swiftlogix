@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { Prisma } from "@/generated/prisma/client";
-import { getPaymentStatus } from "@/lib/shipment";
+import { getPaymentStatus, parseTrackingNumber } from "@/lib/shipment";
 
 function statusOf(price: number, paid: number) {
   return getPaymentStatus(new Prisma.Decimal(price), new Prisma.Decimal(paid));
@@ -20,4 +20,16 @@ test("part of the price is partial", () => {
 
 test("the full price is paid", () => {
   expect(statusOf(100, 100)).toBe("PAID");
+});
+
+test("reads the number from a tracking number", () => {
+  expect(parseTrackingNumber("SL-000133")).toBe(133);
+});
+
+test("accepts the number alone", () => {
+  expect(parseTrackingNumber("133")).toBe(133);
+});
+
+test("a name is not a tracking number", () => {
+  expect(parseTrackingNumber("omar")).toBe(undefined);
 });

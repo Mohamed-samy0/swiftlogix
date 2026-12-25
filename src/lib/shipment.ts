@@ -14,3 +14,8 @@ export function toTrackingNumber(number: number): string {
   const str = number.toString();
   return `SL-${str.padStart(6, "0")}`;
 }
+
+export function parseTrackingNumber(text: string): number | undefined {
+  const match = text.trim().match(/^(?:SL-)?(\d{1,9})$/i);
+  return match ? Number(match[1]) : undefined;
+}
