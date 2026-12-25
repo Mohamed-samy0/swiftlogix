@@ -11,13 +11,14 @@ import { ShipmentsTable } from "./shipments-table";
 import { useSearchParams } from "next/navigation";
 import { parsePage } from "@/lib/parse-page";
 import { Pagination } from "@/components/pagination";
+import { cn } from "@/lib/utils";
 
 const PAGE_SIZE = 8;
 
 export function ShipmentsView() {
   const searchParams = useSearchParams();
   const page = parsePage(searchParams.get("page"));
-  const { data, error, isLoading, reload } = useApi<{
+  const { data, error, isLoading, reload, isUpdating } = useApi<{
     items: ShipmentListItem[];
     total: number;
   }>(`/api/shipments?pageSize=${PAGE_SIZE}&page=${page}`);
@@ -55,7 +56,12 @@ export function ShipmentsView() {
 
   return (
     <section className="overflow-hidden rounded-[18px] border bg-white">
-      <div className="*:rounded-none *:border-0">{content}</div>
+      <div
+        aria-busy={isUpdating}
+        className={cn("*:rounded-none *:border-0", isUpdating && "opacity-50")}
+      >
+        {content}
+      </div>
       {!error && total > 0 && (
         <Pagination
           page={page}
