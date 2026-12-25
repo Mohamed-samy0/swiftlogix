@@ -13,16 +13,22 @@ import { parsePage } from "@/lib/parse-page";
 import { Pagination } from "@/components/pagination";
 import { cn } from "@/lib/utils";
 import { useEffect } from "react";
+import { SHIPMENT_STATUSES } from "@/lib/constants";
+import { STATUS_STYLES } from "@/components/status-badge";
 
 const PAGE_SIZE = 8;
 
 export function ShipmentsView() {
   const searchParams = useSearchParams();
   const page = parsePage(searchParams.get("page"));
+  const status = searchParams.get("status") ?? "";
+
   const { data, error, isLoading, reload, isUpdating } = useApi<{
     items: ShipmentListItem[];
     total: number;
-  }>(`/api/shipments?pageSize=${PAGE_SIZE}&page=${page}`);
+  }>(
+    `/api/shipments?pageSize=${PAGE_SIZE}&page=${page}&status=${encodeURIComponent(status)}`,
+  );
   const shipments = data?.items ?? [];
   const total = data?.total ?? 0;
   const lastPage = Math.max(1, Math.ceil(total / PAGE_SIZE));
@@ -31,6 +37,13 @@ export function ShipmentsView() {
   function setPage(newPage: number) {
     const params = new URLSearchParams(searchParams.toString());
     params.set("page", String(newPage));
+    window.history.replaceState(null, "", `?${params.toString()}`);
+  }
+
+  function setStatus(newStatus: string) {
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("status", newStatus);
+    params.set("page", "1");
     window.history.replaceState(null, "", `?${params.toString()}`);
   }
 
@@ -67,6 +80,21 @@ export function ShipmentsView() {
 
   return (
     <section className="overflow-hidden rounded-[18px] border bg-white">
+      <div className="flex flex-wrap gap-3 border-b p-4">
+        <select
+          aria-label="Status"
+          className="border-input h-11 rounded-[11px] border bg-white px-3 text-[15px]"
+          value={status}
+          onChange={(event) => setStatus(event.target.value)}
+        >
+          <option value="">All statuses</option>
+          {SHIPMENT_STATUSES.map((value) => (
+            <option key={value} value={value}>
+              {STATUS_STYLES[value].label}
+            </option>
+          ))}
+        </select>
+      </div>
       <div
         aria-busy={isUpdating}
         className={cn("*:rounded-none *:border-0", isUpdating && "opacity-50")}

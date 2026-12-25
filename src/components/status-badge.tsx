@@ -1,7 +1,7 @@
 import { Badge } from "@/components/ui/badge";
 import type { ShipmentStatus } from "@/lib/constants";
 
-const STATUS_STYLES: Record<
+export const STATUS_STYLES: Record<
   ShipmentStatus,
   { label: string; className: string }
 > = {
