@@ -151,11 +151,23 @@ export async function changeShipmentStatus(id: number, status: ShipmentStatus) {
         : "This status change is not allowed",
     );
   }
-  await prisma.shipment.update({
-    where: { id },
-    data: {
-      status,
-      statusHistory: { create: { status } },
-    },
-  });
+  try {
+    await prisma.shipment.update({
+      where: { id, status: shipment.status },
+      data: {
+        status,
+        statusHistory: { create: { status } },
+      },
+    });
+  } catch (error) {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2025"
+    ) {
+      throw new ConflictError(
+        "This shipment changed. Reload to see its current status.",
+      );
+    }
+    throw error;
+  }
 }
