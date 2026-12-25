@@ -20,9 +20,9 @@ type ShipmentFilters = {
   before?: Date;
 };
 
-export async function createShipment(data: ShipmentInput) {
+async function checkCustomer(customerId: number) {
   const customer = await prisma.customer.findUnique({
-    where: { id: data.customerId },
+    where: { id: customerId },
   });
 
   if (!customer) {
@@ -31,9 +31,11 @@ export async function createShipment(data: ShipmentInput) {
       "Invalid request body",
     );
   }
+}
 
+async function checkArea(areaId: number) {
   const area = await prisma.area.findUnique({
-    where: { id: data.areaId },
+    where: { id: areaId },
   });
 
   if (!area || !area.isActive) {
@@ -42,6 +44,11 @@ export async function createShipment(data: ShipmentInput) {
       "Invalid request body",
     );
   }
+}
+
+export async function createShipment(data: ShipmentInput) {
+  await checkCustomer(data.customerId);
+  await checkArea(data.areaId);
 
   return prisma.shipment.create({
     data: {
