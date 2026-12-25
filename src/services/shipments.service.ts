@@ -1,9 +1,16 @@
+import { Prisma } from "@/generated/prisma/client";
+import type { ShipmentStatus } from "@/lib/constants";
 import { ValidationError } from "@/lib/errors";
 import { sumDecimals, toMoney } from "@/lib/money";
 import { prisma } from "@/lib/prisma";
 import type { ShipmentInput } from "@/lib/schemas/shipment";
 import { getPaymentStatus, toTrackingNumber } from "@/lib/shipment";
 import "server-only";
+
+type ShipmentFilters = {
+  status?: ShipmentStatus;
+  areaId?: number;
+};
 
 export async function createShipment(data: ShipmentInput) {
   const customer = await prisma.customer.findUnique({
@@ -36,9 +43,19 @@ export async function createShipment(data: ShipmentInput) {
   });
 }
 
-export async function listShipments(skip: number, take: number) {
+export async function listShipments(
+  skip: number,
+  take: number,
+  filters: ShipmentFilters,
+) {
+  const where: Prisma.ShipmentWhereInput = {
+    status: filters.status,
+    areaId: filters.areaId,
+  };
+
   const [shipments, total] = await Promise.all([
     prisma.shipment.findMany({
+      where,
       skip,
       take,
       orderBy: [{ createdAt: "desc" }, { id: "desc" }],
@@ -48,7 +65,7 @@ export async function listShipments(skip: number, take: number) {
         payments: { select: { amount: true } },
       },
     }),
-    prisma.shipment.count(),
+    prisma.shipment.count({ where }),
   ]);
 
   const items = shipments.map((shipment) => {
