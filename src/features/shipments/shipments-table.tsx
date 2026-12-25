@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 import { StatusBadge } from "@/components/status-badge";
 import { RouteMeter } from "@/components/route-meter";
 import { PaymentBadge } from "@/components/payment-badge";
-import { formatPhone, formatShortDate } from "@/lib/format";
+import { formatDateTime, formatPhone } from "@/lib/format";
 import type { ShipmentListItem } from "@/types/shipment";
 import Link from "next/link";
 
@@ -69,7 +69,7 @@ export function ShipmentsTable({
               <PaymentBadge status={shipment.paymentStatus} />
             </TableCell>
             <TableCell className="text-muted-foreground px-4 text-sm">
-              {formatShortDate(shipment.createdAt)}
+              {formatDateTime(shipment.createdAt)}
             </TableCell>
           </TableRow>
         ))}

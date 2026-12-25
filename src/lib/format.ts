@@ -16,3 +16,12 @@ export function formatDate(date: string): string {
     year: "numeric",
   });
 }
+
+export function formatDateTime(date: string): string {
+  return new Date(date).toLocaleString("en-GB", {
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
