@@ -5,6 +5,7 @@ import {
   ValidationError,
   type FieldErrors,
 } from "./errors";
+import { parsePage } from "./parse-page";
 
 type RouteContext = { params: Promise<Record<string, string>> };
 type RouteHandler = (
@@ -63,11 +64,7 @@ export function getPagination(request: Request) {
   const pageParam = url.searchParams.get("page");
   const pageSizeParam = url.searchParams.get("pageSize");
 
-  let page = Number(pageParam ?? "1");
-
-  if (!Number.isInteger(page) || page < 1) {
-    page = 1;
-  }
+  const page = parsePage(pageParam);
 
   let pageSize = Number(pageSizeParam ?? String(DEFAULT_PAGE_SIZE));
 
