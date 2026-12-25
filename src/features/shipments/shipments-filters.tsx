@@ -6,6 +6,7 @@ import { useApi } from "@/hooks/use-api";
 import { SHIPMENT_STATUSES } from "@/lib/constants";
 import { STATUS_STYLES } from "@/components/status-badge";
 import { Input } from "@/components/ui/input";
+import { DateRangeFilter } from "@/components/date-range-filter";
 
 export function ShipmentsFilters() {
   const searchParams = useSearchParams();
@@ -25,6 +26,14 @@ export function ShipmentsFilters() {
   function setFilter(name: string, value: string) {
     const params = new URLSearchParams(searchParams.toString());
     params.set(name, value);
+    params.set("page", "1");
+    window.history.replaceState(null, "", `?${params.toString()}`);
+  }
+
+  function setDates(newFrom: string, newTo: string) {
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("from", newFrom);
+    params.set("to", newTo);
     params.set("page", "1");
     window.history.replaceState(null, "", `?${params.toString()}`);
   }
@@ -84,22 +93,7 @@ export function ShipmentsFilters() {
           </option>
         ))}
       </select>
-      <Input
-        type="date"
-        aria-label="From date"
-        value={from}
-        max={to}
-        onChange={(event) => setFilter("from", event.target.value)}
-        className="h-11 w-auto rounded-[11px] bg-white px-3 text-[15px]"
-      />
-      <Input
-        type="date"
-        aria-label="To date"
-        value={to}
-        min={from}
-        onChange={(event) => setFilter("to", event.target.value)}
-        className="h-11 w-auto rounded-[11px] bg-white px-3 text-[15px]"
-      />
+      <DateRangeFilter from={from} to={to} onChange={setDates} />
     </div>
   );
 }
