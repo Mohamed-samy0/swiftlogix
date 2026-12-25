@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { SHIPMENT_STATUSES } from "@/lib/constants";
 
 export const shipmentSchema = z.object({
   customerId: z
@@ -25,3 +26,7 @@ export const shipmentSchema = z.object({
 });
 
 export type ShipmentInput = z.infer<typeof shipmentSchema>;
+
+export const shipmentStatusSchema = z.object({
+  status: z.enum(SHIPMENT_STATUSES, "Choose a valid status"),
+});

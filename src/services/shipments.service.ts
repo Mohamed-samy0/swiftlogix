@@ -1,6 +1,6 @@
 import { Prisma } from "@/generated/prisma/client";
 import type { ShipmentStatus } from "@/lib/constants";
-import { NotFoundError, ValidationError } from "@/lib/errors";
+import { ConflictError, NotFoundError, ValidationError } from "@/lib/errors";
 import { sumDecimals, toMoney } from "@/lib/money";
 import { prisma } from "@/lib/prisma";
 import type { ShipmentInput } from "@/lib/schemas/shipment";
@@ -9,6 +9,7 @@ import {
   parseTrackingNumber,
   toTrackingNumber,
 } from "@/lib/shipment";
+import { canTransition } from "@/lib/shipment-status";
 import "server-only";
 
 type ShipmentFilters = {
@@ -137,4 +138,24 @@ export async function getShipment(id: number) {
       amount: toMoney(payment.amount),
     })),
   };
+}
+
+export async function changeShipmentStatus(id: number, status: ShipmentStatus) {
+  const shipment = await prisma.shipment.findUnique({ where: { id } });
+  if (!shipment) throw new NotFoundError("Shipment");
+
+  if (!canTransition(shipment.status, status)) {
+    throw new ConflictError(
+      status === "CANCELLED"
+        ? "Only pending or picked-up shipments can be cancelled"
+        : "This status change is not allowed",
+    );
+  }
+  await prisma.shipment.update({
+    where: { id },
+    data: {
+      status,
+      statusHistory: { create: { status } },
+    },
+  });
 }
