@@ -26,6 +26,8 @@ export const shipmentSchema = z.object({
 });
 
 export type ShipmentInput = z.infer<typeof shipmentSchema>;
+export const shipmentUpdateSchema = shipmentSchema.partial();
+export type ShipmentUpdateInput = z.infer<typeof shipmentUpdateSchema>;
 
 export const shipmentStatusSchema = z.object({
   status: z.enum(SHIPMENT_STATUSES, "Choose a valid status"),

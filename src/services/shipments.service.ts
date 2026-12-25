@@ -3,7 +3,10 @@ import type { ShipmentStatus } from "@/lib/constants";
 import { ConflictError, NotFoundError, ValidationError } from "@/lib/errors";
 import { sumDecimals, toMoney } from "@/lib/money";
 import { prisma } from "@/lib/prisma";
-import type { ShipmentInput } from "@/lib/schemas/shipment";
+import type {
+  ShipmentInput,
+  ShipmentUpdateInput,
+} from "@/lib/schemas/shipment";
 import {
   getPaymentStatus,
   parseTrackingNumber,
@@ -197,6 +200,51 @@ export async function deleteShipment(id: number) {
 
   try {
     await prisma.shipment.delete({ where: { id, status: "PENDING" } });
+  } catch (error) {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2025"
+    ) {
+      throw new ConflictError(
+        "This shipment changed. Reload to see its current status.",
+      );
+    }
+    throw error;
+  }
+}
+
+export async function updateShipment(id: number, data: ShipmentUpdateInput) {
+  const shipment = await prisma.shipment.findUnique({
+    where: { id },
+    include: { payments: true },
+  });
+
+  if (!shipment) throw new NotFoundError("Shipment");
+
+  if (shipment.status !== "PENDING") {
+    throw new ConflictError("Only pending shipments can be edited");
+  }
+
+  if (data.customerId) await checkCustomer(data.customerId);
+
+  if (data.areaId && data.areaId !== shipment.areaId) {
+    await checkArea(data.areaId);
+  }
+
+  const paid = sumDecimals(shipment.payments.map((payment) => payment.amount));
+
+  if (data.price !== undefined && paid.greaterThan(data.price)) {
+    throw new ValidationError(
+      { price: ["Price can't be less than the amount already paid"] },
+      "Invalid request body",
+    );
+  }
+
+  try {
+    await prisma.shipment.update({
+      where: { id, status: "PENDING" },
+      data,
+    });
   } catch (error) {
     if (
       error instanceof Prisma.PrismaClientKnownRequestError &&
