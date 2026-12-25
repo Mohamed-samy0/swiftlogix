@@ -20,7 +20,13 @@ export const GET = handle(async (request) => {
   const areaIdParam = searchParams.get("areaId");
   const areaId = areaIdParam ? parseId(areaIdParam) : undefined;
 
+  const search = searchParams.get("search")?.trim() || "";
+
   const { page, pageSize, skip, take } = getPagination(request);
-  const { items, total } = await listShipments(skip, take, { status, areaId });
+  const { items, total } = await listShipments(skip, take, {
+    search,
+    status,
+    areaId,
+  });
   return Response.json({ items, total, page, pageSize });
 });

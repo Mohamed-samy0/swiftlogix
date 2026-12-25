@@ -4,10 +4,15 @@ import { ValidationError } from "@/lib/errors";
 import { sumDecimals, toMoney } from "@/lib/money";
 import { prisma } from "@/lib/prisma";
 import type { ShipmentInput } from "@/lib/schemas/shipment";
-import { getPaymentStatus, toTrackingNumber } from "@/lib/shipment";
+import {
+  getPaymentStatus,
+  parseTrackingNumber,
+  toTrackingNumber,
+} from "@/lib/shipment";
 import "server-only";
 
 type ShipmentFilters = {
+  search: string;
   status?: ShipmentStatus;
   areaId?: number;
 };
@@ -51,6 +56,10 @@ export async function listShipments(
   const where: Prisma.ShipmentWhereInput = {
     status: filters.status,
     areaId: filters.areaId,
+    OR: [
+      { customer: { name: { contains: filters.search, mode: "insensitive" } } },
+      { number: parseTrackingNumber(filters.search) },
+    ],
   };
 
   const [shipments, total] = await Promise.all([
