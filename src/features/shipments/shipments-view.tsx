@@ -8,15 +8,27 @@ import { EmptyState } from "@/components/empty-state";
 import { ErrorState } from "@/components/error-state";
 import { TableSkeleton } from "@/components/table-skeleton";
 import { ShipmentsTable } from "./shipments-table";
+import { useSearchParams } from "next/navigation";
+import { parsePage } from "@/lib/parse-page";
+import { Pagination } from "@/components/pagination";
 
 const PAGE_SIZE = 8;
 
 export function ShipmentsView() {
+  const searchParams = useSearchParams();
+  const page = parsePage(searchParams.get("page"));
   const { data, error, isLoading, reload } = useApi<{
     items: ShipmentListItem[];
     total: number;
-  }>(`/api/shipments?pageSize=${PAGE_SIZE}`);
+  }>(`/api/shipments?pageSize=${PAGE_SIZE}&page=${page}`);
   const shipments = data?.items ?? [];
+  const total = data?.total ?? 0;
+
+  function setPage(newPage: number) {
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("page", String(newPage));
+    window.history.replaceState(null, "", `?${params.toString()}`);
+  }
 
   let content = <ShipmentsTable shipments={shipments} />;
 
@@ -44,6 +56,15 @@ export function ShipmentsView() {
   return (
     <section className="overflow-hidden rounded-[18px] border bg-white">
       <div className="*:rounded-none *:border-0">{content}</div>
+      {!error && total > 0 && (
+        <Pagination
+          page={page}
+          pageSize={PAGE_SIZE}
+          total={total}
+          label="shipments"
+          onPageChange={setPage}
+        />
+      )}
     </section>
   );
 }

@@ -3,6 +3,7 @@ import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/page-header";
 import { ShipmentsView } from "@/features/shipments/shipments-view";
+import { Suspense } from "react";
 
 export default function ShipmentsPage() {
   return (
@@ -22,7 +23,9 @@ export default function ShipmentsPage() {
           </Button>
         }
       />
-      <ShipmentsView />
+      <Suspense>
+        <ShipmentsView />
+      </Suspense>
     </>
   );
 }
