@@ -14,6 +14,7 @@ import { parsePage } from "@/lib/parse-page";
 import { Pagination } from "@/components/pagination";
 import { cn } from "@/lib/utils";
 import { useEffect } from "react";
+import { getDayStart } from "@/lib/day-start";
 
 const PAGE_SIZE = 8;
 
@@ -22,18 +23,29 @@ export function ShipmentsView() {
   const page = parsePage(searchParams.get("page"));
   const status = searchParams.get("status") ?? "";
   const areaId = searchParams.get("areaId") ?? "";
+  const from = searchParams.get("from") ?? "";
+  const to = searchParams.get("to") ?? "";
   const debouncedSearch = searchParams.get("q") ?? "";
+
+  const query = new URLSearchParams({
+    search: debouncedSearch,
+    status,
+    areaId,
+    from: getDayStart(from),
+    before: getDayStart(to, 1),
+    page: String(page),
+    pageSize: String(PAGE_SIZE),
+  });
 
   const { data, error, isLoading, reload, isUpdating } = useApi<{
     items: ShipmentListItem[];
     total: number;
-  }>(
-    `/api/shipments?search=${encodeURIComponent(debouncedSearch)}&pageSize=${PAGE_SIZE}&page=${page}&status=${encodeURIComponent(status)}&areaId=${encodeURIComponent(areaId)}`,
-  );
+  }>(`/api/shipments?${query}`);
   const shipments = data?.items ?? [];
   const total = data?.total ?? 0;
   const lastPage = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const isPastLastPage = !!data && !isUpdating && page > lastPage;
+  const hasFilters = !!(debouncedSearch || status || areaId || from || to);
 
   function setPage(newPage: number) {
     const params = new URLSearchParams(searchParams.toString());
@@ -55,11 +67,11 @@ export function ShipmentsView() {
     content = <TableSkeleton label="Loading shipments" />;
   } else if (error) {
     content = <ErrorState title="Shipments didn't load" onRetry={reload} />;
-  } else if (shipments.length === 0 && (debouncedSearch || status || areaId)) {
+  } else if (shipments.length === 0 && hasFilters) {
     content = (
       <EmptyState
         title="No shipments found"
-        description="Try another search, status or area."
+        description="Try another search, or change the filters."
       />
     );
   } else if (shipments.length === 0) {
