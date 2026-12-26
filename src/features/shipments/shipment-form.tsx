@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { ParcelFields } from "./parcel-fields";
 import { useApi } from "@/hooks/use-api";
 import type { Area } from "@/types/area";
-import type { Customer } from "@/types/customer";
+import type { Customer, PickedCustomer } from "@/types/customer";
 import { CustomerFields } from "./customer-fields";
 import { useRouter } from "next/navigation";
 import { ApiError, apiFetch } from "@/lib/api/client";
@@ -17,8 +17,14 @@ import { FieldError } from "@/components/field-error";
 import { ShipmentSummary } from "./shipment-summary";
 import { ErrorState } from "@/components/error-state";
 import { useState } from "react";
+import type { ShipmentDetails } from "@/types/shipment";
+import { TableSkeleton } from "@/components/table-skeleton";
 
-export function ShipmentForm() {
+type ShipmentFormProps = {
+  shipment?: ShipmentDetails;
+};
+
+export function ShipmentForm({ shipment }: ShipmentFormProps) {
   const {
     register,
     control,
@@ -27,14 +33,22 @@ export function ShipmentForm() {
     resetField,
     setError,
     formState: { errors, isSubmitting, isSubmitSuccessful },
-  } = useForm({
+  } = useForm<ShipmentInput>({
     resolver: zodResolver(shipmentSchema),
-    defaultValues: { description: "" },
+    defaultValues: {
+      customerId: shipment?.customer.id,
+      areaId: shipment?.areaId,
+      description: shipment?.description ?? "",
+      weightKg: shipment ? Number(shipment.weightKg) : undefined,
+      price: shipment ? Number(shipment.price) : undefined,
+    },
   });
 
   const router = useRouter();
 
-  const [customer, setCustomer] = useState<Customer | null>(null);
+  const [customer, setCustomer] = useState<PickedCustomer | null>(
+    shipment ? shipment.customer : null,
+  );
 
   const areasRequest = useApi<{ areas: Area[] }>("/api/areas");
   const areas = areasRequest.data?.areas ?? [];
@@ -70,12 +84,21 @@ export function ShipmentForm() {
 
   async function onSubmit(values: ShipmentInput) {
     try {
-      await apiFetch("/api/shipments", {
-        method: "POST",
-        body: JSON.stringify(values),
-      });
-      toast.success("Shipment created");
-      router.push("/shipments");
+      if (shipment) {
+        await apiFetch(`/api/shipments/${shipment.id}`, {
+          method: "PATCH",
+          body: JSON.stringify(values),
+        });
+        toast.success("Shipment updated");
+        router.push(`/shipments/${shipment.id}`);
+      } else {
+        await apiFetch("/api/shipments", {
+          method: "POST",
+          body: JSON.stringify(values),
+        });
+        toast.success("Shipment created");
+        router.push("/shipments");
+      }
     } catch (error) {
       const fields = error instanceof ApiError ? error.fields : undefined;
       if (fields?.customerId) {
@@ -100,6 +123,13 @@ export function ShipmentForm() {
       />
     );
   }
+  if (shipment && !areasRequest.data) {
+    return <TableSkeleton label="Loading shipment" />;
+  }
+
+  const submitLabel = shipment ? "Save changes" : "Create shipment";
+  const savingLabel = shipment ? "Saving..." : "Creating...";
+  const backHref = shipment ? `/shipments/${shipment.id}` : "/shipments";
   return (
     <div className="flex flex-wrap items-start gap-6">
       <form
@@ -124,14 +154,14 @@ export function ShipmentForm() {
             variant="outline"
             className="h-12 rounded-lg border-[1.5px] bg-white px-5 text-[15px] font-semibold"
           >
-            <Link href="/shipments">Cancel</Link>
+            <Link href={backHref}>Cancel</Link>
           </Button>
           <Button
             type="submit"
             disabled={isSubmitting || isSubmitSuccessful}
             className="h-12 rounded-lg px-5.5 text-[15px] font-semibold"
           >
-            {isSubmitting ? "Creating..." : "Create shipment"}
+            {isSubmitting ? savingLabel : submitLabel}
           </Button>
         </div>
       </form>

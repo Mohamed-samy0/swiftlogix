@@ -1,6 +1,6 @@
 import type { FieldErrors, UseFormRegister } from "react-hook-form";
 import type { Area } from "@/types/area";
-import type { Customer } from "@/types/customer";
+import type { Customer, PickedCustomer } from "@/types/customer";
 import type { ShipmentInput } from "@/lib/schemas/shipment";
 import { Label } from "@/components/ui/label";
 import { FieldError } from "@/components/field-error";
@@ -10,7 +10,7 @@ const SELECT =
   "border-input aria-invalid:border-destructive h-12 w-full rounded-lg border-[1.5px] bg-white px-3.5 text-base";
 
 type CustomerFieldsProps = {
-  customer: Customer | null;
+  customer: PickedCustomer | null;
   areas: Area[];
   onCustomerSelect: (customer: Customer) => void;
   onAreaChange: (areaId: number) => void;

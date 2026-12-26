@@ -6,6 +6,7 @@ import type { ShipmentDetails } from "@/types/shipment";
 import { useState } from "react";
 import { toast } from "sonner";
 import { CancelShipmentDialog } from "./cancel-shipment-dialog";
+import Link from "next/link";
 
 type ShipmentActionsProps = {
   shipment: ShipmentDetails;
@@ -22,6 +23,7 @@ export function ShipmentActions({ shipment, onChanged }: ShipmentActionsProps) {
   }
   const label = STATUS_STYLES[nextStatus].label.toLowerCase();
   const canCancel = canTransition(shipment.status, "CANCELLED");
+  const canEdit = shipment.status === "PENDING";
 
   async function moveToNext() {
     setIsSaving(true);
@@ -47,6 +49,15 @@ export function ShipmentActions({ shipment, onChanged }: ShipmentActionsProps) {
 
   return (
     <div className="flex flex-wrap gap-2.5">
+      {canEdit && (
+        <Button
+          asChild
+          variant="outline"
+          className="h-11.5 rounded-lg border-[1.5px] bg-white px-5 text-[15px] font-semibold"
+        >
+          <Link href={`/shipments/${shipment.id}/edit`}>Edit</Link>
+        </Button>
+      )}
       {canCancel && (
         <Button
           onClick={() => setIsCancelOpen(true)}

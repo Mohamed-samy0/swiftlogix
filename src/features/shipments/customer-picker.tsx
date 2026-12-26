@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { ChevronDown } from "lucide-react";
-import type { Customer } from "@/types/customer";
+import type { Customer, PickedCustomer } from "@/types/customer";
 import { useApi } from "@/hooks/use-api";
 import { formatPhone } from "@/lib/format";
 import {
@@ -16,7 +16,7 @@ import {
 } from "@/components/ui/popover";
 
 type CustomerPickerProps = {
-  customer: Customer | null;
+  customer: PickedCustomer | null;
   onSelect: (customer: Customer) => void;
   error?: string;
 };
