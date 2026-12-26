@@ -16,6 +16,7 @@ import { toast } from "sonner";
 import { FieldError } from "@/components/field-error";
 import { ShipmentSummary } from "./shipment-summary";
 import { ErrorState } from "@/components/error-state";
+import { useState } from "react";
 
 export function ShipmentForm() {
   const {
@@ -33,21 +34,15 @@ export function ShipmentForm() {
 
   const router = useRouter();
 
-  const customersRequest = useApi<{ items: Customer[] }>(
-    "/api/customers?pageSize=50",
-  );
-  const customers = customersRequest.data?.items ?? [];
+  const [customer, setCustomer] = useState<Customer | null>(null);
+
   const areasRequest = useApi<{ areas: Area[] }>("/api/areas");
   const areas = areasRequest.data?.areas ?? [];
 
-  const [customerId, areaId] = useWatch({
-    control,
-    name: ["customerId", "areaId"],
-  });
-  const chosenCustomer = customers.find((item) => item.id === customerId);
+  const areaId = useWatch({ control, name: "areaId" });
   const chosenArea = areas.find((item) => item.id === areaId);
-  const deliverTo = chosenCustomer
-    ? `${chosenCustomer.name}, ${chosenArea?.name ?? "no area yet"}`
+  const deliverTo = customer
+    ? `${customer.name}, ${chosenArea?.name ?? "no area yet"}`
     : null;
 
   function fillPrice(areaId: number) {
@@ -59,10 +54,11 @@ export function ShipmentForm() {
     }
   }
 
-  function fillArea(customerId: number) {
-    const customer = customers.find((item) => item.id === customerId);
-    const area = areas.find((item) => item.id === customer?.areaId);
+  function chooseCustomer(customer: Customer) {
+    setCustomer(customer);
+    setValue("customerId", customer.id, { shouldValidate: true });
 
+    const area = areas.find((item) => item.id === customer.areaId);
     if (area?.isActive) {
       setValue("areaId", area.id, { shouldValidate: true });
       fillPrice(area.id);
@@ -94,12 +90,11 @@ export function ShipmentForm() {
     }
   }
 
-  if (customersRequest.error || areasRequest.error) {
+  if (areasRequest.error) {
     return (
       <ErrorState
-        title="Customers and areas didn't load"
+        title="Areas didn't load"
         onRetry={() => {
-          customersRequest.reload();
           areasRequest.reload();
         }}
       />
@@ -113,9 +108,9 @@ export function ShipmentForm() {
         className="flex flex-[3_1_460px] flex-col gap-5.5 rounded-[18px] border bg-white p-7"
       >
         <CustomerFields
-          customers={customers}
+          customer={customer}
           areas={areas}
-          onCustomerChange={fillArea}
+          onCustomerSelect={chooseCustomer}
           onAreaChange={fillPrice}
           register={register}
           errors={errors}

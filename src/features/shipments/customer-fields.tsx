@@ -2,26 +2,26 @@ import type { FieldErrors, UseFormRegister } from "react-hook-form";
 import type { Area } from "@/types/area";
 import type { Customer } from "@/types/customer";
 import type { ShipmentInput } from "@/lib/schemas/shipment";
-import { formatPhone } from "@/lib/format";
 import { Label } from "@/components/ui/label";
 import { FieldError } from "@/components/field-error";
+import { CustomerPicker } from "./customer-picker";
 
 const SELECT =
   "border-input aria-invalid:border-destructive h-12 w-full rounded-lg border-[1.5px] bg-white px-3.5 text-base";
 
 type CustomerFieldsProps = {
-  customers: Customer[];
+  customer: Customer | null;
   areas: Area[];
-  onCustomerChange: (customerId: number) => void;
+  onCustomerSelect: (customer: Customer) => void;
   onAreaChange: (areaId: number) => void;
   register: UseFormRegister<ShipmentInput>;
   errors: FieldErrors<ShipmentInput>;
 };
 
 export function CustomerFields({
-  customers,
+  customer,
   areas,
-  onCustomerChange,
+  onCustomerSelect,
   onAreaChange,
   register,
   errors,
@@ -35,25 +35,11 @@ export function CustomerFields({
           <Label htmlFor="customerId" className="font-semibold">
             Customer
           </Label>
-          <select
-            id="customerId"
-            aria-invalid={!!errors.customerId}
-            aria-describedby={
-              errors.customerId ? "customerId-error" : undefined
-            }
-            className={SELECT}
-            {...register("customerId", {
-              valueAsNumber: true,
-              onChange: (event) => onCustomerChange(Number(event.target.value)),
-            })}
-          >
-            <option value="">Choose a customer</option>
-            {customers.map((customer) => (
-              <option key={customer.id} value={customer.id}>
-                {customer.name}, {formatPhone(customer.phone)}
-              </option>
-            ))}
-          </select>
+          <CustomerPicker
+            customer={customer}
+            onSelect={onCustomerSelect}
+            error={errors.customerId?.message}
+          />
           <FieldError
             id="customerId-error"
             message={errors.customerId?.message}
