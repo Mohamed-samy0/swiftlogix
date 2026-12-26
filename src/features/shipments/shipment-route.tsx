@@ -19,6 +19,8 @@ export function ShipmentRoute({ shipment }: { shipment: ShipmentDetails }) {
     return shipment.statusHistory.find((item) => item.status === status);
   }
 
+  const cancelled = findHistory("CANCELLED");
+
   return (
     <section
       aria-label="Delivery route"
@@ -96,6 +98,14 @@ export function ShipmentRoute({ shipment }: { shipment: ShipmentDetails }) {
           );
         })}
       </ol>
+      {cancelled && (
+        <div className="mt-6 flex flex-col gap-1 border-t pt-4.5 text-[15px]">
+          <p className="text-danger font-semibold">
+            Cancelled {formatDateTime(cancelled.changedAt)}
+          </p>
+          {cancelled.reason && <p>Reason: {cancelled.reason}</p>}
+        </div>
+      )}
     </section>
   );
 }
