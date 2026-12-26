@@ -11,3 +11,19 @@ export type ShipmentListItem = {
   paymentStatus: PaymentStatus;
   createdAt: string;
 };
+
+export type ShipmentDetails = {
+  id: number;
+  trackingNumber: string;
+  status: ShipmentStatus;
+  description: string;
+  weightKg: string;
+  createdAt: string;
+  customer: { id: number; name: string; phone: string; address: string };
+  areaId: number;
+  areaName: string;
+  price: string;
+  paid: string;
+  remaining: string;
+  paymentStatus: PaymentStatus;
+};
