@@ -12,6 +12,13 @@ export type ShipmentListItem = {
   createdAt: string;
 };
 
+export type StatusHistoryItem = {
+  id: number;
+  status: ShipmentStatus;
+  reason: string | null;
+  changedAt: string;
+};
+
 export type ShipmentDetails = {
   id: number;
   trackingNumber: string;
@@ -22,6 +29,7 @@ export type ShipmentDetails = {
   customer: { id: number; name: string; phone: string; address: string };
   areaId: number;
   areaName: string;
+  statusHistory: StatusHistoryItem[];
   price: string;
   paid: string;
   remaining: string;

@@ -12,6 +12,7 @@ import { ErrorState } from "@/components/error-state";
 import { StatusBadge } from "@/components/status-badge";
 import { TableSkeleton } from "@/components/table-skeleton";
 import { ShipmentInfoCard } from "./shipment-info-card";
+import { ShipmentRoute } from "./shipment-route";
 
 export function ShipmentDetailsView() {
   const { id } = useParams<{ id: string }>();
@@ -56,6 +57,7 @@ export function ShipmentDetailsView() {
         </h1>
         <StatusBadge status={shipment.status} />
       </header>
+      <ShipmentRoute shipment={shipment} />
       <div className="flex flex-wrap items-start gap-6">
         <ShipmentInfoCard shipment={shipment} />
       </div>
