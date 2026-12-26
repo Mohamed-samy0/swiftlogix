@@ -12,6 +12,7 @@ const SELECT =
 type CustomerFieldsProps = {
   customer: PickedCustomer | null;
   areas: Area[];
+  currentAreaId?: number;
   onCustomerSelect: (customer: Customer) => void;
   onAreaChange: (areaId: number) => void;
   register: UseFormRegister<ShipmentInput>;
@@ -21,6 +22,7 @@ type CustomerFieldsProps = {
 export function CustomerFields({
   customer,
   areas,
+  currentAreaId,
   onCustomerSelect,
   onAreaChange,
   register,
@@ -62,7 +64,7 @@ export function CustomerFields({
           >
             <option value="">Choose an area</option>
             {areas
-              .filter((area) => area.isActive)
+              .filter((area) => area.isActive || area.id === currentAreaId)
               .map((area) => (
                 <option key={area.id} value={area.id}>
                   {area.name}

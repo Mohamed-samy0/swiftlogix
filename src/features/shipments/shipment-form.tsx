@@ -153,6 +153,7 @@ export function ShipmentForm({ shipment }: ShipmentFormProps) {
         <CustomerFields
           customer={customer}
           areas={areas}
+          currentAreaId={shipment?.areaId}
           onCustomerSelect={chooseCustomer}
           onAreaChange={fillPrice}
           register={register}
