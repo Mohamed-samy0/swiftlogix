@@ -13,6 +13,8 @@ export type Customer = {
   createdAt: string;
 };
 
+export type PickedCustomer = Pick<Customer, "id" | "name" | "phone">;
+
 export type CustomerShipment = {
   id: number;
   trackingNumber: string;

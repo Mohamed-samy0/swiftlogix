@@ -13,6 +13,7 @@ import { RouteMeter } from "@/components/route-meter";
 import { PaymentBadge } from "@/components/payment-badge";
 import { formatShortDate } from "@/lib/format";
 import { EmptyState } from "@/components/empty-state";
+import Link from "next/link";
 
 const HEAD = "text-muted-foreground px-4 text-[13px] font-semibold";
 
@@ -52,8 +53,10 @@ export function CustomerShipmentsTable({
           <TableBody>
             {shipments.map((shipment) => (
               <TableRow key={shipment.id}>
-                <TableCell className="px-4 py-3.5 font-semibold tabular-nums">
-                  {shipment.trackingNumber}
+                <TableCell className="px-4 py-3.5 font-semibold tabular-nums hover:underline">
+                  <Link href={`/shipments/${shipment.id}`}>
+                    {shipment.trackingNumber}
+                  </Link>
                 </TableCell>
                 <TableCell className="px-4 whitespace-normal text-[#3E4659]">
                   {shipment.description}

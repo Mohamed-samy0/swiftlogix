@@ -14,3 +14,7 @@ export function canTransition(
 ): boolean {
   return NEXT_STATUSES[from].includes(to);
 }
+
+export function getNextStatus(status: ShipmentStatus) {
+  return NEXT_STATUSES[status].find((next) => next !== "CANCELLED") ?? null;
+}
