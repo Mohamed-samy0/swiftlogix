@@ -1,4 +1,12 @@
-export function ShipmentSummary({ deliverTo }: { deliverTo: string | null }) {
+type ShipmentSummaryProps = {
+  deliverTo: string | null;
+  trackingNumber?: string;
+};
+
+export function ShipmentSummary({
+  deliverTo,
+  trackingNumber,
+}: ShipmentSummaryProps) {
   return (
     <aside className="bg-sidebar flex flex-[2_1_300px] flex-col gap-5.5 rounded-[18px] p-6.5 text-white">
       <div className="flex items-start justify-between gap-3">
@@ -7,11 +15,11 @@ export function ShipmentSummary({ deliverTo }: { deliverTo: string | null }) {
             Tracking number
           </span>
           <span className="font-heading text-[28px] leading-tight font-bold tracking-[-0.01em]">
-            SL-••••••
+            {trackingNumber || "SL-••••••"}
           </span>
         </div>
         <span className="bg-brand-amber text-brand-amber-foreground rounded-full px-2.5 py-1 text-[13px] font-semibold">
-          Created as Pending
+          {trackingNumber ? "Pending" : "Created as Pending"}
         </span>
       </div>
 
@@ -38,8 +46,9 @@ export function ShipmentSummary({ deliverTo }: { deliverTo: string | null }) {
       </div>
 
       <p className="border-sidebar-border text-sidebar-foreground border-t pt-4.5 text-sm leading-relaxed">
-        The tracking number is assigned when you create the shipment. You can
-        record payments from its details page.
+        {trackingNumber
+          ? "You can edit this shipment until it's picked up."
+          : "The tracking number is assigned when you create the shipment. You can record payments from its details page."}
       </p>
     </aside>
   );

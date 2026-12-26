@@ -165,7 +165,10 @@ export function ShipmentForm({ shipment }: ShipmentFormProps) {
           </Button>
         </div>
       </form>
-      <ShipmentSummary deliverTo={deliverTo} />
+      <ShipmentSummary
+        deliverTo={deliverTo}
+        trackingNumber={shipment?.trackingNumber}
+      />
     </div>
   );
 }
