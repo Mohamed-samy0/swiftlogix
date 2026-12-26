@@ -39,6 +39,23 @@ export function EditShipmentView() {
   }
   if (!shipment) return <TableSkeleton label="Loading shipment" />;
 
+  if (shipment.status !== "PENDING") {
+    return (
+      <EmptyState
+        title="This shipment can't be edited"
+        description="Only pending shipments can be edited."
+        action={
+          <Button
+            asChild
+            className="h-11 rounded-lg px-4.5 text-[15px] font-semibold"
+          >
+            <Link href={`/shipments/${shipment.id}`}>Back to shipment</Link>
+          </Button>
+        }
+      />
+    );
+  }
+
   return (
     <div className="flex flex-col gap-6">
       <Link
