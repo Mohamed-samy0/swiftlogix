@@ -1,10 +1,13 @@
+import { FreshPage } from "@/components/fresh-page";
 import { EditShipmentView } from "@/features/shipments/edit-shipment-view";
 import { Suspense } from "react";
 
 export default function EditShipmentPage() {
   return (
     <Suspense>
-      <EditShipmentView />
+      <FreshPage>
+        <EditShipmentView />
+      </FreshPage>
     </Suspense>
   );
 }
