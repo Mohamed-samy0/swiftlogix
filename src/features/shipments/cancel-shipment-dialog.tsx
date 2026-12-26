@@ -11,6 +11,8 @@ import { Button } from "@/components/ui/button";
 import { ApiError, apiFetch } from "@/lib/api/client";
 import { toast } from "sonner";
 import { useState } from "react";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
 
 type CancelShipmentDialogProps = {
   shipment: ShipmentDetails;
@@ -26,12 +28,17 @@ export function CancelShipmentDialog({
   onCancelled,
 }: CancelShipmentDialogProps) {
   const [isCancelling, setIsCancelling] = useState(false);
+  const [reason, setReason] = useState("");
+
   async function cancelShipment() {
     setIsCancelling(true);
     try {
       await apiFetch(`/api/shipments/${shipment.id}/status`, {
         method: "POST",
-        body: JSON.stringify({ status: "CANCELLED" }),
+        body: JSON.stringify({
+          status: "CANCELLED",
+          reason: reason.trim() || undefined,
+        }),
       });
       onCancelled();
       onOpenChange(false);
@@ -63,6 +70,25 @@ export function CancelShipmentDialog({
             {shipment.customer.name} won&apos;t receive it, and no more payments
             can be added. This can&apos;t be undone.
           </AlertDialogDescription>
+        </div>
+
+        <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-0.5">
+            <Label htmlFor="cancel-reason" className="text-sm font-semibold">
+              Reason
+            </Label>
+            <span className="text-muted-foreground text-sm">
+              Optional, saved in the status history
+            </span>
+          </div>
+          <Input
+            id="cancel-reason"
+            value={reason}
+            onChange={(event) => setReason(event.target.value)}
+            maxLength={200}
+            placeholder="For example: customer refused the parcel"
+            className="h-11.5 rounded-lg border-[1.5px] bg-white px-3.5 text-[15px] md:text-[15px]"
+          />
         </div>
 
         <div className="flex flex-wrap justify-end gap-2">
