@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
-import { ShipmentForm } from "@/features/shipments/shipment-form";
 import { FreshPage } from "@/components/fresh-page";
+import { Suspense } from "react";
+import { NewShipmentView } from "@/features/shipments/new-shipment-view";
 
 export default function NewShipmentPage() {
   return (
@@ -17,7 +18,9 @@ export default function NewShipmentPage() {
         New shipment
       </h1>
       <FreshPage>
-        <ShipmentForm />
+        <Suspense>
+          <NewShipmentView />
+        </Suspense>
       </FreshPage>
     </div>
   );

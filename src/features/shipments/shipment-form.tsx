@@ -22,9 +22,17 @@ import { TableSkeleton } from "@/components/table-skeleton";
 
 type ShipmentFormProps = {
   shipment?: ShipmentDetails;
+  startCustomer?: Customer;
+  startArea?: Area;
 };
 
-export function ShipmentForm({ shipment }: ShipmentFormProps) {
+export function ShipmentForm({
+  shipment,
+  startCustomer,
+  startArea,
+}: ShipmentFormProps) {
+  const startPrice = shipment?.price ?? startArea?.deliveryFee;
+
   const {
     register,
     control,
@@ -36,18 +44,18 @@ export function ShipmentForm({ shipment }: ShipmentFormProps) {
   } = useForm<ShipmentInput>({
     resolver: zodResolver(shipmentSchema),
     defaultValues: {
-      customerId: shipment?.customer.id,
-      areaId: shipment?.areaId,
+      customerId: shipment?.customer.id ?? startCustomer?.id,
+      areaId: shipment?.areaId ?? startArea?.id,
       description: shipment?.description ?? "",
       weightKg: shipment ? Number(shipment.weightKg) : undefined,
-      price: shipment ? Number(shipment.price) : undefined,
+      price: startPrice ? Number(startPrice) : undefined,
     },
   });
 
   const router = useRouter();
 
   const [customer, setCustomer] = useState<PickedCustomer | null>(
-    shipment ? shipment.customer : null,
+    shipment?.customer ?? startCustomer ?? null,
   );
 
   const areasRequest = useApi<{ areas: Area[] }>("/api/areas");
@@ -136,7 +144,7 @@ export function ShipmentForm({ shipment }: ShipmentFormProps) {
       />
     );
   }
-  if (shipment && !areasRequest.data) {
+  if ((shipment || startArea) && !areasRequest.data) {
     return <TableSkeleton label="Loading shipment" />;
   }
 
