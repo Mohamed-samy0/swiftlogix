@@ -11,8 +11,12 @@ import { ApiError } from "@/lib/api/client";
 import { EmptyState } from "@/components/empty-state";
 import { Button } from "@/components/ui/button";
 import { ShipmentForm } from "./shipment-form";
+import { useState } from "react";
+import { DeleteShipmentDialog } from "./delete-shipment-dialog";
 
 export function EditShipmentView() {
+  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+
   const { id } = useParams<{ id: string }>();
   const { data, error, reload } = useApi<{ shipment: ShipmentDetails }>(
     `/api/shipments/${id}`,
@@ -65,10 +69,24 @@ export function EditShipmentView() {
         <ChevronLeft className="size-4" aria-hidden="true" />
         {shipment.trackingNumber}
       </Link>
-      <h1 className="font-heading text-[30px] leading-tight font-bold tracking-[-0.03em] tabular-nums md:text-[34px]">
-        Edit {shipment.trackingNumber}
-      </h1>
+      <header className="flex flex-wrap items-center justify-between gap-4">
+        <h1 className="font-heading text-[30px] leading-tight font-bold tracking-[-0.03em] tabular-nums md:text-[34px]">
+          Edit {shipment.trackingNumber}
+        </h1>
+        <Button
+          onClick={() => setIsDeleteOpen(true)}
+          variant="outline"
+          className="text-danger hover:bg-danger-soft hover:text-danger h-11.5 rounded-lg border-[1.5px] border-[#F3B8B3] bg-white px-5 text-[15px] font-semibold"
+        >
+          Delete shipment
+        </Button>
+      </header>
       <ShipmentForm shipment={shipment} />
+      <DeleteShipmentDialog
+        shipment={shipment}
+        open={isDeleteOpen}
+        onOpenChange={setIsDeleteOpen}
+      />
     </div>
   );
 }
