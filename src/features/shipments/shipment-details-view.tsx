@@ -14,6 +14,7 @@ import { TableSkeleton } from "@/components/table-skeleton";
 import { ShipmentInfoCard } from "./shipment-info-card";
 import { ShipmentRoute } from "./shipment-route";
 import { ShipmentPaymentsCard } from "./shipment-payments-card";
+import { ShipmentActions } from "./shipment-actions";
 
 export function ShipmentDetailsView() {
   const { id } = useParams<{ id: string }>();
@@ -52,11 +53,14 @@ export function ShipmentDetailsView() {
         <ChevronLeft className="size-4" aria-hidden="true" />
         Shipments
       </Link>
-      <header className="flex flex-wrap items-center gap-3.5">
-        <h1 className="font-heading text-[30px] leading-tight font-bold tracking-[-0.03em] tabular-nums md:text-[34px]">
-          {shipment.trackingNumber}
-        </h1>
-        <StatusBadge status={shipment.status} />
+      <header className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex flex-wrap items-center gap-3.5">
+          <h1 className="font-heading text-[30px] leading-tight font-bold tracking-[-0.03em] tabular-nums md:text-[34px]">
+            {shipment.trackingNumber}
+          </h1>
+          <StatusBadge status={shipment.status} />
+        </div>
+        <ShipmentActions shipment={shipment} onChanged={reload} />
       </header>
       <ShipmentRoute shipment={shipment} />
       <div className="flex flex-wrap items-start gap-6">
