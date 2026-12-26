@@ -19,6 +19,14 @@ export type StatusHistoryItem = {
   changedAt: string;
 };
 
+export type ShipmentPayment = {
+  id: number;
+  amount: string;
+  method: "CASH" | "TRANSFER" | "CARD";
+  paidAt: string;
+  note: string | null;
+};
+
 export type ShipmentDetails = {
   id: number;
   trackingNumber: string;
@@ -29,6 +37,7 @@ export type ShipmentDetails = {
   customer: { id: number; name: string; phone: string; address: string };
   areaId: number;
   areaName: string;
+  payments: ShipmentPayment[];
   statusHistory: StatusHistoryItem[];
   price: string;
   paid: string;
