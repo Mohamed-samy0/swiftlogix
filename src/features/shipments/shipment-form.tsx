@@ -100,6 +100,12 @@ export function ShipmentForm({ shipment }: ShipmentFormProps) {
         router.push("/shipments");
       }
     } catch (error) {
+      if (shipment && error instanceof ApiError && error.status === 409) {
+        toast.error(error.message);
+        router.push(`/shipments/${shipment.id}`);
+        return;
+      }
+
       const fields = error instanceof ApiError ? error.fields : undefined;
       if (fields?.customerId) {
         setError("customerId", { message: fields.customerId[0] });
