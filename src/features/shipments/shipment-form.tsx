@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { shipmentSchema, type ShipmentInput } from "@/lib/schemas/shipment";
 import { Button } from "@/components/ui/button";
@@ -14,10 +14,12 @@ import { useRouter } from "next/navigation";
 import { ApiError, apiFetch } from "@/lib/api/client";
 import { toast } from "sonner";
 import { FieldError } from "@/components/field-error";
+import { ShipmentSummary } from "./shipment-summary";
 
 export function ShipmentForm() {
   const {
     register,
+    control,
     handleSubmit,
     setValue,
     resetField,
@@ -36,6 +38,16 @@ export function ShipmentForm() {
   const customers = customersRequest.data?.items ?? [];
   const areasRequest = useApi<{ areas: Area[] }>("/api/areas");
   const areas = areasRequest.data?.areas ?? [];
+
+  const [customerId, areaId] = useWatch({
+    control,
+    name: ["customerId", "areaId"],
+  });
+  const chosenCustomer = customers.find((item) => item.id === customerId);
+  const chosenArea = areas.find((item) => item.id === areaId);
+  const deliverTo = chosenCustomer
+    ? `${chosenCustomer.name}, ${chosenArea?.name ?? "no area yet"}`
+    : null;
 
   function fillPrice(areaId: number) {
     const area = areas.find((item) => item.id === areaId);
@@ -82,38 +94,41 @@ export function ShipmentForm() {
   }
 
   return (
-    <form
-      onSubmit={handleSubmit(onSubmit)}
-      noValidate
-      className="flex flex-[3_1_460px] flex-col gap-5.5 rounded-[18px] border bg-white p-7"
-    >
-      <CustomerFields
-        customers={customers}
-        areas={areas}
-        onCustomerChange={fillArea}
-        onAreaChange={fillPrice}
-        register={register}
-        errors={errors}
-      />
-      <ParcelFields register={register} errors={errors} />
-      <FieldError id="form-error" message={errors.root?.message} />
+    <div className="flex flex-wrap items-start gap-6">
+      <form
+        onSubmit={handleSubmit(onSubmit)}
+        noValidate
+        className="flex flex-[3_1_460px] flex-col gap-5.5 rounded-[18px] border bg-white p-7"
+      >
+        <CustomerFields
+          customers={customers}
+          areas={areas}
+          onCustomerChange={fillArea}
+          onAreaChange={fillPrice}
+          register={register}
+          errors={errors}
+        />
+        <ParcelFields register={register} errors={errors} />
+        <FieldError id="form-error" message={errors.root?.message} />
 
-      <div className="flex flex-wrap justify-end gap-2.5 pt-1.5">
-        <Button
-          asChild
-          variant="outline"
-          className="h-12 rounded-lg border-[1.5px] bg-white px-5 text-[15px] font-semibold"
-        >
-          <Link href="/shipments">Cancel</Link>
-        </Button>
-        <Button
-          type="submit"
-          disabled={isSubmitting || isSubmitSuccessful}
-          className="h-12 rounded-lg px-5.5 text-[15px] font-semibold"
-        >
-          {isSubmitting ? "Creating..." : "Create shipment"}
-        </Button>
-      </div>
-    </form>
+        <div className="flex flex-wrap justify-end gap-2.5 pt-1.5">
+          <Button
+            asChild
+            variant="outline"
+            className="h-12 rounded-lg border-[1.5px] bg-white px-5 text-[15px] font-semibold"
+          >
+            <Link href="/shipments">Cancel</Link>
+          </Button>
+          <Button
+            type="submit"
+            disabled={isSubmitting || isSubmitSuccessful}
+            className="h-12 rounded-lg px-5.5 text-[15px] font-semibold"
+          >
+            {isSubmitting ? "Creating..." : "Create shipment"}
+          </Button>
+        </div>
+      </form>
+      <ShipmentSummary deliverTo={deliverTo} />
+    </div>
   );
 }
