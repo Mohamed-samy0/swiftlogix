@@ -109,7 +109,14 @@ export function ShipmentForm({ shipment }: ShipmentFormProps) {
         setError("areaId", { message: fields.areaId[0] });
         return;
       }
-      setError("root", { message: "Couldn't create the shipment. Try again." });
+      if (fields?.price) {
+        setError("price", { message: fields.price[0] });
+        return;
+      }
+      const message = shipment
+        ? "Couldn't update the shipment. Try again."
+        : "Couldn't create the shipment. Try again.";
+      setError("root", { message: message });
     }
   }
 
