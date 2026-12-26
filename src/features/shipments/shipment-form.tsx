@@ -15,6 +15,7 @@ import { ApiError, apiFetch } from "@/lib/api/client";
 import { toast } from "sonner";
 import { FieldError } from "@/components/field-error";
 import { ShipmentSummary } from "./shipment-summary";
+import { ErrorState } from "@/components/error-state";
 
 export function ShipmentForm() {
   const {
@@ -93,6 +94,17 @@ export function ShipmentForm() {
     }
   }
 
+  if (customersRequest.error || areasRequest.error) {
+    return (
+      <ErrorState
+        title="Customers and areas didn't load"
+        onRetry={() => {
+          customersRequest.reload();
+          areasRequest.reload();
+        }}
+      />
+    );
+  }
   return (
     <div className="flex flex-wrap items-start gap-6">
       <form
