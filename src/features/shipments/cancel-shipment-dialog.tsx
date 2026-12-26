@@ -8,7 +8,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { apiFetch } from "@/lib/api/client";
+import { ApiError, apiFetch } from "@/lib/api/client";
 import { toast } from "sonner";
 import { useState } from "react";
 
@@ -36,8 +36,14 @@ export function CancelShipmentDialog({
       onCancelled();
       onOpenChange(false);
       toast.success(`Shipment ${shipment.trackingNumber} cancelled`);
-    } catch {
-      toast.error("Couldn't cancel the shipment. Try again.");
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 409) {
+        toast.error(error.message);
+        onOpenChange(false);
+        onCancelled();
+      } else {
+        toast.error("Couldn't cancel the shipment. Try again.");
+      }
     } finally {
       setIsCancelling(false);
     }
