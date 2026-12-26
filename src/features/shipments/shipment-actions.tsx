@@ -1,10 +1,11 @@
 import { STATUS_STYLES } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { ApiError, apiFetch } from "@/lib/api/client";
-import { getNextStatus } from "@/lib/shipment-status";
+import { canTransition, getNextStatus } from "@/lib/shipment-status";
 import type { ShipmentDetails } from "@/types/shipment";
 import { useState } from "react";
 import { toast } from "sonner";
+import { CancelShipmentDialog } from "./cancel-shipment-dialog";
 
 type ShipmentActionsProps = {
   shipment: ShipmentDetails;
@@ -13,12 +14,14 @@ type ShipmentActionsProps = {
 
 export function ShipmentActions({ shipment, onChanged }: ShipmentActionsProps) {
   const [isSaving, setIsSaving] = useState(false);
+  const [isCancelOpen, setIsCancelOpen] = useState(false);
   const nextStatus = getNextStatus(shipment.status);
 
   if (!nextStatus) {
     return null;
   }
   const label = STATUS_STYLES[nextStatus].label.toLowerCase();
+  const canCancel = canTransition(shipment.status, "CANCELLED");
 
   async function moveToNext() {
     setIsSaving(true);
@@ -43,12 +46,29 @@ export function ShipmentActions({ shipment, onChanged }: ShipmentActionsProps) {
   }
 
   return (
-    <Button
-      disabled={isSaving}
-      onClick={moveToNext}
-      className="h-11.5 rounded-lg px-5 text-[15px] font-semibold"
-    >
-      Mark as {label}
-    </Button>
+    <div className="flex flex-wrap gap-2.5">
+      {canCancel && (
+        <Button
+          onClick={() => setIsCancelOpen(true)}
+          variant="outline"
+          className="text-danger hover:bg-danger-soft hover:text-danger h-11.5 rounded-lg border-[1.5px] border-[#F3B8B3] bg-white px-5 text-[15px] font-semibold"
+        >
+          Cancel shipment
+        </Button>
+      )}
+      <Button
+        disabled={isSaving}
+        onClick={moveToNext}
+        className="h-11.5 rounded-lg px-5 text-[15px] font-semibold"
+      >
+        Mark as {label}
+      </Button>
+      <CancelShipmentDialog
+        shipment={shipment}
+        open={isCancelOpen}
+        onOpenChange={setIsCancelOpen}
+        onCancelled={onChanged}
+      />
+    </div>
   );
 }

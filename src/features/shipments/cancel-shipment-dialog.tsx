@@ -1,0 +1,77 @@
+import { CircleX } from "lucide-react";
+import type { ShipmentDetails } from "@/types/shipment";
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { Button } from "@/components/ui/button";
+import { apiFetch } from "@/lib/api/client";
+import { toast } from "sonner";
+import { useState } from "react";
+
+type CancelShipmentDialogProps = {
+  shipment: ShipmentDetails;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onCancelled: () => void;
+};
+
+export function CancelShipmentDialog({
+  shipment,
+  open,
+  onOpenChange,
+  onCancelled,
+}: CancelShipmentDialogProps) {
+  const [isCancelling, setIsCancelling] = useState(false);
+  async function cancelShipment() {
+    setIsCancelling(true);
+    try {
+      await apiFetch(`/api/shipments/${shipment.id}/status`, {
+        method: "POST",
+        body: JSON.stringify({ status: "CANCELLED" }),
+      });
+      onCancelled();
+      onOpenChange(false);
+      toast.success(`Shipment ${shipment.trackingNumber} cancelled`);
+    } catch {
+      toast.error("Couldn't cancel the shipment. Try again.");
+    } finally {
+      setIsCancelling(false);
+    }
+  }
+  return (
+    <AlertDialog open={open} onOpenChange={onOpenChange}>
+      <AlertDialogContent className="max-w-100! gap-3.5 rounded-[18px] p-6">
+        <span className="bg-danger-soft text-danger flex size-11 items-center justify-center rounded-lg">
+          <CircleX className="size-5.5" aria-hidden="true" />
+        </span>
+
+        <div className="flex flex-col gap-1.5">
+          <AlertDialogTitle className="font-heading text-[21px] font-bold">
+            Cancel shipment {shipment.trackingNumber}?
+          </AlertDialogTitle>
+          <AlertDialogDescription className="text-[15px] leading-normal">
+            {shipment.customer.name} won&apos;t receive it, and no more payments
+            can be added. This can&apos;t be undone.
+          </AlertDialogDescription>
+        </div>
+
+        <div className="flex flex-wrap justify-end gap-2">
+          <AlertDialogCancel className="h-11.5 rounded-lg border-[1.5px] bg-white px-5 text-[15px] font-semibold">
+            Keep shipment
+          </AlertDialogCancel>
+          <Button
+            disabled={isCancelling}
+            onClick={cancelShipment}
+            className="bg-destructive hover:bg-destructive/90 h-11.5 rounded-lg px-5 text-[15px] font-semibold text-white"
+          >
+            Cancel shipment
+          </Button>
+        </div>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+}
