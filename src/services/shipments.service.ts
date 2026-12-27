@@ -220,7 +220,6 @@ export async function deleteShipment(id: number) {
 export async function updateShipment(id: number, data: ShipmentUpdateInput) {
   const shipment = await prisma.shipment.findUnique({
     where: { id },
-    include: { payments: true },
   });
 
   if (!shipment) throw new NotFoundError("Shipment");
@@ -235,19 +234,24 @@ export async function updateShipment(id: number, data: ShipmentUpdateInput) {
     await checkArea(data.areaId);
   }
 
-  const paid = sumDecimals(shipment.payments.map((payment) => payment.amount));
-
-  if (data.price !== undefined && paid.greaterThan(data.price)) {
-    throw new ValidationError(
-      { price: ["Price can't be less than the amount already paid"] },
-      "Invalid request body",
-    );
-  }
-
   try {
-    await prisma.shipment.update({
-      where: { id, status: "PENDING" },
-      data,
+    await prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT 1 FROM "Shipment" WHERE id = ${id} FOR UPDATE`;
+
+      const payments = await tx.payment.findMany({ where: { shipmentId: id } });
+      const paid = sumDecimals(payments.map((payment) => payment.amount));
+
+      if (data.price !== undefined && paid.greaterThan(data.price)) {
+        throw new ValidationError(
+          { price: ["Price can't be less than the amount already paid"] },
+          "Invalid request body",
+        );
+      }
+
+      await tx.shipment.update({
+        where: { id, status: "PENDING" },
+        data,
+      });
     });
   } catch (error) {
     if (
