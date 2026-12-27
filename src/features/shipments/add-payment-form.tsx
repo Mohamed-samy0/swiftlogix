@@ -35,6 +35,7 @@ export function AddPaymentForm({
     register,
     handleSubmit,
     setError,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm({
     resolver: zodResolver(paymentSchema),
@@ -79,14 +80,28 @@ export function AddPaymentForm({
         <Label htmlFor="amount" className="font-semibold">
           Amount (EGP)
         </Label>
-        <Input
-          id="amount"
-          inputMode="decimal"
-          aria-invalid={!!errors.amount}
-          aria-describedby="amount-help"
-          className={`${FIELD} text-xl font-semibold tabular-nums md:text-xl`}
-          {...register("amount", { valueAsNumber: true })}
-        />
+        <div className="flex gap-2">
+          <Input
+            id="amount"
+            inputMode="decimal"
+            aria-invalid={!!errors.amount}
+            aria-describedby="amount-help"
+            className={`${FIELD} text-xl font-semibold tabular-nums md:text-xl`}
+            {...register("amount", { valueAsNumber: true })}
+          />
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() =>
+              setValue("amount", Number(shipment.remaining), {
+                shouldValidate: true,
+              })
+            }
+            className="h-12 rounded-lg border-[1.5px] bg-white px-5 text-[15px] font-semibold"
+          >
+            Pay all {shipment.remaining}
+          </Button>
+        </div>
         {errors.amount ? (
           <FieldError id="amount-help" message={errors.amount.message} />
         ) : (
