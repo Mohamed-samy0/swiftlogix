@@ -17,10 +17,10 @@ export const GET = handle(async (request) => {
 
   const { page, pageSize, skip, take } = getPagination(request);
 
-  const { items, total } = await listPayments(skip, take, {
+  const { items, total, totalAmount } = await listPayments(skip, take, {
     method,
     from,
     before,
   });
-  return Response.json({ items, total, page, pageSize });
+  return Response.json({ items, total, totalAmount, page, pageSize });
 });

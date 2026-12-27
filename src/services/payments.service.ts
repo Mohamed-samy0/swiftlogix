@@ -53,7 +53,7 @@ export async function listPayments(
     paidAt: { gte: filters.from, lt: filters.before },
   };
 
-  const [payments, total] = await Promise.all([
+  const [payments, total, sum] = await Promise.all([
     prisma.payment.findMany({
       where,
       skip,
@@ -66,6 +66,10 @@ export async function listPayments(
       },
     }),
     prisma.payment.count({ where }),
+    prisma.payment.aggregate({
+      where,
+      _sum: { amount: true },
+    }),
   ]);
   const items = payments.map((payment) => ({
     id: payment.id,
@@ -77,5 +81,7 @@ export async function listPayments(
     paidAt: payment.paidAt,
   }));
 
-  return { items, total };
+  const totalAmount = sum._sum.amount ? toMoney(sum._sum.amount) : "0.00";
+
+  return { items, total, totalAmount };
 }
