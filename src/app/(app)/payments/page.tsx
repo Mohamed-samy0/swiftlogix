@@ -1,5 +1,6 @@
+import { Suspense } from "react";
 import { PageHeader } from "@/components/page-header";
-import { EmptyState } from "@/components/empty-state";
+import { PaymentsView } from "@/features/payments/payments-view";
 
 export default function PaymentsPage() {
   return (
@@ -8,10 +9,9 @@ export default function PaymentsPage() {
         title="Payments"
         description="Every amount collected, across all shipments."
       />
-      <EmptyState
-        title="No payments yet"
-        description="Payments you add to shipments show up here."
-      />
+      <Suspense>
+        <PaymentsView />
+      </Suspense>
     </>
   );
 }

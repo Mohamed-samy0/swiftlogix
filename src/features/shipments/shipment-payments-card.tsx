@@ -1,17 +1,24 @@
 import type { ShipmentDetails } from "@/types/shipment";
 import { formatDateTime } from "@/lib/format";
 import { PaymentBadge } from "@/components/payment-badge";
-
-const METHOD_LABELS = { CASH: "Cash", TRANSFER: "Transfer", CARD: "Card" };
+import { Button } from "@/components/ui/button";
+import { AddPaymentDialog } from "./add-payment-dialog";
+import { useState } from "react";
+import { METHOD_LABELS } from "@/lib/constants";
 
 export function ShipmentPaymentsCard({
   shipment,
+  onChanged,
 }: {
   shipment: ShipmentDetails;
+  onChanged: () => void;
 }) {
+  const [isAddOpen, setIsAddOpen] = useState(false);
+
   const price = Number(shipment.price);
   const paid = Number(shipment.paid);
   const paidPercent = price > 0 ? (paid / price) * 100 : 100;
+  const isFullyPaid = Number(shipment.remaining) <= 0;
 
   return (
     <section className="flex flex-[2_1_320px] flex-col gap-4.5 rounded-[18px] border bg-white px-6.5 py-6">
@@ -66,6 +73,22 @@ export function ShipmentPaymentsCard({
           ))}
         </ul>
       )}
+      {shipment.status !== "CANCELLED" && (
+        <Button
+          variant="outline"
+          disabled={isFullyPaid}
+          onClick={() => setIsAddOpen(true)}
+          className="border-primary text-primary hover:bg-accent hover:text-accent-foreground h-11.5 rounded-lg border-[1.5px] bg-white text-[15px] font-semibold"
+        >
+          {isFullyPaid ? "Fully paid" : "Add payment"}
+        </Button>
+      )}
+      <AddPaymentDialog
+        shipment={shipment}
+        open={isAddOpen}
+        onOpenChange={setIsAddOpen}
+        onSaved={onChanged}
+      />
     </section>
   );
 }

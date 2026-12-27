@@ -17,3 +17,4 @@ export const paymentSchema = z.object({
 });
 
 export type PaymentInput = z.infer<typeof paymentSchema>;
+export type PaymentFormValues = z.input<typeof paymentSchema>;
