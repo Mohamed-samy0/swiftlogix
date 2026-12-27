@@ -9,6 +9,11 @@ export const paymentSchema = z.object({
     .multipleOf(0.01, "Use at most 2 decimals"),
   method: z.enum(PAYMENT_METHODS, "Choose a payment method"),
   note: z.string().trim().max(200, "Note is too long").optional(),
+  paidAt: z.iso
+    .datetime("Choose a valid date")
+    .transform((text) => new Date(text))
+    .refine((date) => date <= new Date(), "Date can't be in the future")
+    .optional(),
 });
 
 export type PaymentInput = z.infer<typeof paymentSchema>;

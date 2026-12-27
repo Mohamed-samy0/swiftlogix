@@ -3,6 +3,7 @@ import { ConflictError, NotFoundError, ValidationError } from "@/lib/errors";
 import { prisma } from "@/lib/prisma";
 import type { PaymentInput } from "@/lib/schemas/payment";
 import { sumDecimals, toMoney } from "@/lib/money";
+import { toTrackingNumber } from "@/lib/shipment";
 
 export async function addPayment(shipmentId: number, data: PaymentInput) {
   await prisma.$transaction(async (tx) => {
@@ -33,4 +34,31 @@ export async function addPayment(shipmentId: number, data: PaymentInput) {
 
     await tx.payment.create({ data: { ...data, shipmentId } });
   });
+}
+
+export async function listPayments(skip: number, take: number) {
+  const [payments, total] = await Promise.all([
+    prisma.payment.findMany({
+      skip,
+      take,
+      orderBy: [{ paidAt: "desc" }, { id: "desc" }],
+      include: {
+        shipment: {
+          select: { number: true, customer: { select: { name: true } } },
+        },
+      },
+    }),
+    prisma.payment.count(),
+  ]);
+  const items = payments.map((payment) => ({
+    id: payment.id,
+    shipmentId: payment.shipmentId,
+    trackingNumber: toTrackingNumber(payment.shipment.number),
+    customerName: payment.shipment.customer.name,
+    method: payment.method,
+    amount: toMoney(payment.amount),
+    paidAt: payment.paidAt,
+  }));
+
+  return { items, total };
 }
