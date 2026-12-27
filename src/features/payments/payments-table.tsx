@@ -13,6 +13,8 @@ import { METHOD_LABELS } from "@/lib/constants";
 import { formatDateTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { PaymentListItem } from "@/types/payment";
+import { Button } from "@/components/ui/button";
+import { Trash2 } from "lucide-react";
 
 const HEAD = "text-muted-foreground px-4 text-[13px] font-semibold";
 
@@ -20,12 +22,14 @@ type PaymentsTableProps = {
   payments: PaymentListItem[];
   total: number;
   totalAmount: string;
+  onDelete: (payment: PaymentListItem) => void;
 };
 
 export function PaymentsTable({
   payments,
   total,
   totalAmount,
+  onDelete,
 }: PaymentsTableProps) {
   return (
     <Table className="min-w-205 text-[15px]">
@@ -37,6 +41,9 @@ export function PaymentsTable({
           <TableHead className={cn(HEAD, "w-[20%]")}>Method</TableHead>
           <TableHead className={cn(HEAD, "w-[16%] text-right")}>
             Amount (EGP)
+          </TableHead>
+          <TableHead className={HEAD}>
+            <span className="sr-only">Actions</span>
           </TableHead>
         </TableRow>
       </TableHeader>
@@ -70,6 +77,17 @@ export function PaymentsTable({
               <TableCell className="px-4 text-right font-semibold tabular-nums">
                 {payment.amount}
               </TableCell>
+              <TableCell className="px-4 text-right">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label={`Delete payment ${payment.trackingNumber} ${payment.amount}`}
+                  onClick={() => onDelete(payment)}
+                  className="text-muted-foreground"
+                >
+                  <Trash2 className="size-4.5" aria-hidden="true" />
+                </Button>
+              </TableCell>
             </TableRow>
           );
         })}
@@ -85,6 +103,7 @@ export function PaymentsTable({
           <TableCell className="font-heading px-4 text-right text-xl font-bold tabular-nums">
             {totalAmount}
           </TableCell>
+          <TableCell />
         </TableRow>
       </TableFooter>
     </Table>

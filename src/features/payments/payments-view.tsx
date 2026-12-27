@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { EmptyState } from "@/components/empty-state";
 import { ErrorState } from "@/components/error-state";
@@ -13,10 +13,13 @@ import { cn } from "@/lib/utils";
 import type { PaymentListItem } from "@/types/payment";
 import { PaymentsFilters } from "./payments-filters";
 import { PaymentsTable } from "./payments-table";
+import { DeletePaymentDialog } from "./delete-payment-dialog";
 
 const PAGE_SIZE = 8;
 
 export function PaymentsView() {
+  const [deletingPayment, setDeletingPayment] =
+    useState<PaymentListItem | null>(null);
   const searchParams = useSearchParams();
   const page = parsePage(searchParams.get("page"));
   const method = searchParams.get("method") ?? "";
@@ -62,6 +65,7 @@ export function PaymentsView() {
       payments={payments}
       total={total}
       totalAmount={totalAmount}
+      onDelete={setDeletingPayment}
     />
   );
 
@@ -103,6 +107,14 @@ export function PaymentsView() {
           onPageChange={setPage}
         />
       )}
+      <DeletePaymentDialog
+        payment={deletingPayment}
+        onClose={() => setDeletingPayment(null)}
+        onDelete={() => {
+          setDeletingPayment(null);
+          reload();
+        }}
+      />
     </section>
   );
 }
