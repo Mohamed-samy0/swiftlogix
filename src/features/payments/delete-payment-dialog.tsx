@@ -9,7 +9,7 @@ import {
 import { Button } from "@/components/ui/button";
 import type { PaymentListItem } from "@/types/payment";
 import { useState } from "react";
-import { apiFetch } from "@/lib/api/client";
+import { ApiError, apiFetch } from "@/lib/api/client";
 import { toast } from "sonner";
 
 type DeletePaymentDialogProps = {
@@ -34,8 +34,13 @@ export function DeletePaymentDialog({
       });
       toast.success("Payment deleted successfully");
       onDelete();
-    } catch {
-      toast.error("Failed to delete payment");
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 404) {
+        toast.error("This payment was already deleted.");
+        onDelete();
+      } else {
+        toast.error("Couldn't delete the payment. Try again.");
+      }
     } finally {
       setIsDeleting(false);
     }
