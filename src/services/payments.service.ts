@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import type { PaymentInput } from "@/lib/schemas/payment";
 import { sumDecimals, toMoney } from "@/lib/money";
 import { toTrackingNumber } from "@/lib/shipment";
+import { PaymentMethod } from "@/lib/constants";
 
 export async function addPayment(shipmentId: number, data: PaymentInput) {
   await prisma.$transaction(async (tx) => {
@@ -36,9 +37,25 @@ export async function addPayment(shipmentId: number, data: PaymentInput) {
   });
 }
 
-export async function listPayments(skip: number, take: number) {
+type PaymentFilters = {
+  method?: PaymentMethod;
+  from?: Date;
+  before?: Date;
+};
+
+export async function listPayments(
+  skip: number,
+  take: number,
+  filters: PaymentFilters,
+) {
+  const where = {
+    method: filters.method,
+    paidAt: { gte: filters.from, lt: filters.before },
+  };
+
   const [payments, total] = await Promise.all([
     prisma.payment.findMany({
+      where,
       skip,
       take,
       orderBy: [{ paidAt: "desc" }, { id: "desc" }],
@@ -48,7 +65,7 @@ export async function listPayments(skip: number, take: number) {
         },
       },
     }),
-    prisma.payment.count(),
+    prisma.payment.count({ where }),
   ]);
   const items = payments.map((payment) => ({
     id: payment.id,
