@@ -85,3 +85,11 @@ export async function listPayments(
 
   return { items, total, totalAmount };
 }
+
+export async function deletePayment(id: number) {
+  const { count } = await prisma.payment.deleteMany({ where: { id } });
+
+  if (count === 0) {
+    throw new NotFoundError("Payment");
+  }
+}
