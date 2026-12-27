@@ -1,24 +1,15 @@
-import { ArrowRightLeft, Banknote, CreditCard } from "lucide-react";
+import { format } from "date-fns";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { FieldError } from "@/components/field-error";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { METHOD_LABELS, PAYMENT_METHODS } from "@/lib/constants";
+import { PAYMENT_METHODS } from "@/lib/constants";
 import { paymentSchema, type PaymentInput } from "@/lib/schemas/payment";
 import type { ShipmentDetails } from "@/types/shipment";
 import { ApiError, apiFetch } from "@/lib/api/client";
 import { toast } from "sonner";
-
-const METHOD_ICONS = {
-  CASH: Banknote,
-  CARD: CreditCard,
-  TRANSFER: ArrowRightLeft,
-};
-
-const FIELD =
-  "h-12 rounded-lg border-[1.5px] bg-white px-3.5 text-base md:text-base aria-invalid:ring-0";
+import { PaymentFields } from "./payment-fields";
 
 type AddPaymentFormProps = {
   shipment: ShipmentDetails;
@@ -45,11 +36,24 @@ export function AddPaymentForm({
     },
   });
 
+  const today = format(new Date(), "yyyy-MM-dd");
+  const [paidOn, setPaidOn] = useState(today);
+
+  function payAll() {
+    setValue("amount", Number(shipment.remaining), { shouldValidate: true });
+  }
+
   async function onSubmit(values: PaymentInput) {
+    const isToday = !paidOn || paidOn === today;
+
     try {
       await apiFetch(`/api/shipments/${shipment.id}/payments`, {
         method: "POST",
-        body: JSON.stringify({ ...values, note: values.note || undefined }),
+        body: JSON.stringify({
+          ...values,
+          note: values.note || undefined,
+          paidAt: isToday ? undefined : new Date(`${paidOn}T12:00`),
+        }),
       });
       toast.success("Payment added");
       onSaved();
@@ -65,6 +69,10 @@ export function AddPaymentForm({
         setError("amount", { message: fields.amount.join(", ") });
         return;
       }
+      if (fields?.paidAt) {
+        setError("paidAt", { message: fields.paidAt[0] });
+        return;
+      }
 
       setError("root", { message: "Couldn't save the payment. Try again." });
     }
@@ -76,80 +84,17 @@ export function AddPaymentForm({
       noValidate
       className="flex flex-col gap-4.5"
     >
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="amount" className="font-semibold">
-          Amount (EGP)
-        </Label>
-        <div className="flex gap-2">
-          <Input
-            id="amount"
-            inputMode="decimal"
-            aria-invalid={!!errors.amount}
-            aria-describedby="amount-help"
-            className={`${FIELD} text-xl font-semibold tabular-nums md:text-xl`}
-            {...register("amount", { valueAsNumber: true })}
-          />
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() =>
-              setValue("amount", Number(shipment.remaining), {
-                shouldValidate: true,
-              })
-            }
-            className="h-12 rounded-lg border-[1.5px] bg-white px-5 text-[15px] font-semibold"
-          >
-            Pay all {shipment.remaining}
-          </Button>
-        </div>
-        {errors.amount ? (
-          <FieldError id="amount-help" message={errors.amount.message} />
-        ) : (
-          <p id="amount-help" className="text-muted-foreground text-[13px]">
-            Up to {shipment.remaining} EGP. More than that will be refused.
-          </p>
-        )}
-      </div>
-
-      <fieldset>
-        <legend className="mb-2 text-sm font-semibold">Method</legend>
-        <div className="flex gap-2">
-          {PAYMENT_METHODS.map((method) => {
-            const Icon = METHOD_ICONS[method];
-            return (
-              <label
-                key={method}
-                className="has-checked:border-primary has-checked:bg-accent has-checked:text-accent-foreground has-focus-visible:ring-ring/50 flex min-h-13 flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg border-[1.5px] bg-white text-[15px] font-semibold has-focus-visible:ring-3"
-              >
-                <input
-                  type="radio"
-                  value={method}
-                  className="sr-only"
-                  {...register("method")}
-                />
-                <Icon className="size-4.5" aria-hidden="true" />
-                {METHOD_LABELS[method]}
-              </label>
-            );
-          })}
-        </div>
-      </fieldset>
-
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="note" className="font-semibold">
-          Note
-          <span className="text-muted-foreground font-normal">(optional)</span>
-        </Label>
-        <Input
-          id="note"
-          maxLength={200}
-          placeholder="For example: paid at the door"
-          className={FIELD}
-          {...register("note")}
-        />
-      </div>
-
+      <PaymentFields
+        register={register}
+        errors={errors}
+        remaining={shipment.remaining}
+        onPayAll={payAll}
+        today={today}
+        paidOn={paidOn}
+        onPaidOnChange={setPaidOn}
+      />
       <FieldError id="form-error" message={errors.root?.message} />
+
       <div className="flex flex-wrap justify-end gap-2.5 pt-1">
         <Button
           type="button"
