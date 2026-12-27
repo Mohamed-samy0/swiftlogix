@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { METHOD_LABELS, PAYMENT_METHODS } from "@/lib/constants";
 import type { PaymentFormValues } from "@/lib/schemas/payment";
 
-const METHOD_ICONS = {
+export const METHOD_ICONS = {
   CASH: Banknote,
   CARD: CreditCard,
   TRANSFER: ArrowRightLeft,
