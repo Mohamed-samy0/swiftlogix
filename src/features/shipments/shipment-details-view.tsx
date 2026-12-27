@@ -65,7 +65,7 @@ export function ShipmentDetailsView() {
       <ShipmentRoute shipment={shipment} />
       <div className="flex flex-wrap items-start gap-6">
         <ShipmentInfoCard shipment={shipment} />
-        <ShipmentPaymentsCard shipment={shipment} />
+        <ShipmentPaymentsCard shipment={shipment} onChanged={reload} />
       </div>
     </div>
   );
