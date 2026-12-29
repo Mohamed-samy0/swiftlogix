@@ -53,6 +53,36 @@ export async function getSummary(from?: Date, before?: Date) {
     return { status, count: group ? group._count : 0 };
   });
 
+  const areaGroups = await prisma.shipment.groupBy({
+    by: ["areaId"],
+    where: { createdAt: period },
+    _count: true,
+    orderBy: { _count: { areaId: "desc" } },
+    take: 5,
+  });
+
+  const topAreas = await Promise.all(
+    areaGroups.map(async (group) => {
+      const area = await prisma.area.findUniqueOrThrow({
+        where: { id: group.areaId },
+      });
+
+      const areaPayments = await prisma.payment.aggregate({
+        where: { paidAt: period, shipment: { areaId: group.areaId } },
+        _sum: { amount: true },
+      });
+
+      return {
+        id: area.id,
+        name: area.name,
+        shipmentCount: group._count,
+        revenue: areaPayments._sum.amount
+          ? toMoney(areaPayments._sum.amount)
+          : "0.00",
+      };
+    }),
+  );
+
   return {
     totalShipments,
     deliveredShipments,
@@ -60,5 +90,6 @@ export async function getSummary(from?: Date, before?: Date) {
     revenue,
     outstanding,
     statusCounts,
+    topAreas,
   };
 }
