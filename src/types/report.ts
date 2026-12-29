@@ -5,6 +5,13 @@ export type StatusCount = {
   count: number;
 };
 
+export type TopArea = {
+  id: number;
+  name: string;
+  shipmentCount: number;
+  revenue: string;
+};
+
 export type ReportSummary = {
   totalShipments: number;
   deliveredShipments: number;
@@ -12,4 +19,5 @@ export type ReportSummary = {
   revenue: string;
   outstanding: string;
   statusCounts: StatusCount[];
+  topAreas: TopArea[];
 };

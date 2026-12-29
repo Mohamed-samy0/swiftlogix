@@ -57,7 +57,7 @@ export async function getSummary(from?: Date, before?: Date) {
     by: ["areaId"],
     where: { createdAt: period },
     _count: true,
-    orderBy: { _count: { areaId: "desc" } },
+    orderBy: [{ _count: { areaId: "desc" } }, { areaId: "asc" }],
     take: 5,
   });
 

@@ -11,6 +11,8 @@ import type { ReportSummary } from "@/types/report";
 import { getLastDays, RangeButtons } from "./range-buttons";
 import { SummaryCards } from "./summary-cards";
 import { StatusCard } from "./status-card";
+import { TopAreasCard } from "./top-areas-card";
+import { cn } from "@/lib/utils";
 
 export function ReportsView() {
   const searchParams = useSearchParams();
@@ -23,7 +25,7 @@ export function ReportsView() {
     before: getDayStart(to, 1),
   });
 
-  const { data, error, reload } = useApi<ReportSummary>(
+  const { data, error, isUpdating, reload } = useApi<ReportSummary>(
     `/api/reports/summary?${query}`,
   );
 
@@ -40,12 +42,16 @@ export function ReportsView() {
     content = <ErrorState title="Reports didn't load" onRetry={reload} />;
   } else if (data) {
     content = (
-      <div className="flex flex-col gap-6">
+      <div
+        aria-busy={isUpdating}
+        className={cn("flex flex-col gap-6", isUpdating && "opacity-50")}
+      >
         <SummaryCards summary={data} />
         <StatusCard
           statusCounts={data.statusCounts}
           total={data.totalShipments}
         />
+        <TopAreasCard areas={data.topAreas} />
       </div>
     );
   }
