@@ -4,6 +4,7 @@ import { FieldError } from "@/components/field-error";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Calendar } from "@/components/ui/calendar";
 
 const FIELD =
   "h-12 rounded-lg border-[1.5px] bg-white px-3.5 text-base md:text-base";
@@ -73,6 +74,24 @@ export function CustomRangeForm({
             className={FIELD}
           />
         </div>
+      </div>
+
+      <div className="flex justify-center rounded-[14px] border p-2">
+        <Calendar
+          mode="range"
+          selected={{
+            from: start ? parseISO(start) : undefined,
+            to: end ? parseISO(end) : undefined,
+          }}
+          onSelect={(range) => {
+            setStart(range?.from ? format(range.from, "yyyy-MM-dd") : "");
+            setEnd(range?.to ? format(range.to, "yyyy-MM-dd") : "");
+          }}
+          defaultMonth={end ? parseISO(end) : undefined}
+          endMonth={new Date()}
+          disabled={{ after: new Date() }}
+          className="bg-white [--cell-size:--spacing(9)]"
+        />
       </div>
 
       {error ? (

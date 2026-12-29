@@ -14,12 +14,18 @@ import { StatusCard } from "./status-card";
 import { TopAreasCard } from "./top-areas-card";
 import { cn } from "@/lib/utils";
 import { EmptyPeriod } from "./empty-period";
+import { parseISO } from "date-fns";
 
 export function ReportsView() {
   const searchParams = useSearchParams();
   const last30Days = getLastDays(30);
-  const from = searchParams.get("from") || last30Days.from;
-  const to = searchParams.get("to") || last30Days.to;
+  let from = searchParams.get("from") || last30Days.from;
+  let to = searchParams.get("to") || last30Days.to;
+
+  if (!getDayStart(from) || !getDayStart(to) || parseISO(from) > parseISO(to)) {
+    from = last30Days.from;
+    to = last30Days.to;
+  }
 
   const query = new URLSearchParams({
     from: getDayStart(from),
