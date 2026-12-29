@@ -1,5 +1,5 @@
 import { PageHeader } from "@/components/page-header";
-import { EmptyState } from "@/components/empty-state";
+import { ReportsView } from "@/features/reports/reports-view";
 
 export default function ReportsPage() {
   return (
@@ -8,10 +8,7 @@ export default function ReportsPage() {
         title="Reports"
         description="See how shipments and payments add up over time."
       />
-      <EmptyState
-        title="No data yet"
-        description="Reports fill in once shipments start moving."
-      />
+      <ReportsView />
     </>
   );
 }
