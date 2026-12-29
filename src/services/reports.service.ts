@@ -3,11 +3,14 @@ import { toMoney } from "@/lib/money";
 import { prisma } from "@/lib/prisma";
 import "server-only";
 
-export async function getSummary() {
-  const totalShipments = await prisma.shipment.count();
+export async function getSummary(from?: Date, before?: Date) {
+  const period = { gte: from, lt: before };
+  const totalShipments = await prisma.shipment.count({
+    where: { createdAt: period },
+  });
 
   const deliveredShipments = await prisma.shipment.count({
-    where: { status: "DELIVERED" },
+    where: { status: "DELIVERED", createdAt: period },
   });
 
   const deliveredRate =
@@ -16,6 +19,7 @@ export async function getSummary() {
       : 0;
 
   const payments = await prisma.payment.aggregate({
+    where: { paidAt: period },
     _sum: {
       amount: true,
     },
@@ -23,12 +27,12 @@ export async function getSummary() {
   const revenue = payments._sum.amount ? toMoney(payments._sum.amount) : "0.00";
 
   const activePrices = await prisma.shipment.aggregate({
-    where: { status: { not: "CANCELLED" } },
+    where: { status: { not: "CANCELLED" }, createdAt: period },
     _sum: { price: true },
   });
 
   const activePayments = await prisma.payment.aggregate({
-    where: { shipment: { status: { not: "CANCELLED" } } },
+    where: { shipment: { status: { not: "CANCELLED" }, createdAt: period } },
     _sum: { amount: true },
   });
 
