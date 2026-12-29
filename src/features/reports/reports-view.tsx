@@ -10,6 +10,7 @@ import { formatDate } from "@/lib/format";
 import type { ReportSummary } from "@/types/report";
 import { getLastDays, RangeButtons } from "./range-buttons";
 import { SummaryCards } from "./summary-cards";
+import { StatusCard } from "./status-card";
 
 export function ReportsView() {
   const searchParams = useSearchParams();
@@ -38,7 +39,15 @@ export function ReportsView() {
   if (error) {
     content = <ErrorState title="Reports didn't load" onRetry={reload} />;
   } else if (data) {
-    content = <SummaryCards summary={data} />;
+    content = (
+      <div className="flex flex-col gap-6">
+        <SummaryCards summary={data} />
+        <StatusCard
+          statusCounts={data.statusCounts}
+          total={data.totalShipments}
+        />
+      </div>
+    );
   }
 
   return (
