@@ -1,4 +1,5 @@
 import { Prisma } from "@/generated/prisma/client";
+import { SHIPMENT_STATUSES } from "@/lib/constants";
 import { toMoney } from "@/lib/money";
 import { prisma } from "@/lib/prisma";
 import "server-only";
@@ -42,11 +43,22 @@ export async function getSummary(from?: Date, before?: Date) {
     ),
   );
 
+  const statusGroups = await prisma.shipment.groupBy({
+    by: ["status"],
+    where: { createdAt: period },
+    _count: true,
+  });
+  const statusCounts = SHIPMENT_STATUSES.map((status) => {
+    const group = statusGroups.find((item) => item.status === status);
+    return { status, count: group ? group._count : 0 };
+  });
+
   return {
     totalShipments,
     deliveredShipments,
     deliveredRate,
     revenue,
     outstanding,
+    statusCounts,
   };
 }
