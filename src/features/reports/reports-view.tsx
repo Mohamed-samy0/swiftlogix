@@ -13,6 +13,7 @@ import { SummaryCards } from "./summary-cards";
 import { StatusCard } from "./status-card";
 import { TopAreasCard } from "./top-areas-card";
 import { cn } from "@/lib/utils";
+import { EmptyPeriod } from "./empty-period";
 
 export function ReportsView() {
   const searchParams = useSearchParams();
@@ -47,11 +48,19 @@ export function ReportsView() {
         className={cn("flex flex-col gap-6", isUpdating && "opacity-50")}
       >
         <SummaryCards summary={data} />
-        <StatusCard
-          statusCounts={data.statusCounts}
-          total={data.totalShipments}
-        />
-        <TopAreasCard areas={data.topAreas} />
+        {data.totalShipments === 0 ? (
+          <EmptyPeriod
+            onShowLast30Days={() => setRange(last30Days.from, last30Days.to)}
+          />
+        ) : (
+          <>
+            <StatusCard
+              statusCounts={data.statusCounts}
+              total={data.totalShipments}
+            />
+            <TopAreasCard areas={data.topAreas} />
+          </>
+        )}
       </div>
     );
   }

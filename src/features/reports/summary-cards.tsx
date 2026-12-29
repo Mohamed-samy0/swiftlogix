@@ -26,13 +26,18 @@ function SummaryCard({ label, value, hint, className }: SummaryCardProps) {
 }
 
 export function SummaryCards({ summary }: { summary: ReportSummary }) {
+  const hasShipments = summary.totalShipments > 0;
   return (
     <section className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] overflow-hidden rounded-[18px] border bg-white">
       <SummaryCard label="Shipments" value={summary.totalShipments} />
       <SummaryCard
         label="Delivered"
-        value={`${summary.deliveredRate}%`}
-        hint={`${summary.deliveredShipments} of ${summary.totalShipments}`}
+        value={hasShipments ? `${summary.deliveredRate}%` : "–"}
+        hint={
+          hasShipments
+            ? `${summary.deliveredShipments} of ${summary.totalShipments}`
+            : "Needs at least one shipment"
+        }
       />
       <SummaryCard
         label="Revenue"
