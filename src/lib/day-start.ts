@@ -1,5 +1,7 @@
+import { parseISO } from "date-fns";
+
 export function getDayStart(day: string, addDays = 0): string {
-  const date = new Date(`${day}T00:00`);
+  const date = parseISO(`${day}T00:00`);
 
   if (Number.isNaN(date.getTime())) return "";
 
