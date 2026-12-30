@@ -12,4 +12,5 @@ test("can return the start of the next day", () => {
 test("returns nothing for a missing or wrong day", () => {
   expect(getDayStart("")).toBe("");
   expect(getDayStart("abc")).toBe("");
+  expect(getDayStart("2026-02-31")).toBe("");
 });

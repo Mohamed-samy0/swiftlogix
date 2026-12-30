@@ -15,6 +15,8 @@ import { TopAreasCard } from "./top-areas-card";
 import { cn } from "@/lib/utils";
 import { EmptyPeriod } from "./empty-period";
 import { parseISO } from "date-fns";
+import { RevenueCard } from "./revenue-card";
+import { fillDays } from "@/lib/fill-days";
 
 export function ReportsView() {
   const searchParams = useSearchParams();
@@ -60,10 +62,13 @@ export function ReportsView() {
           />
         ) : (
           <>
-            <StatusCard
-              statusCounts={data.statusCounts}
-              total={data.totalShipments}
-            />
+            <div className="grid gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+              <RevenueCard points={fillDays(data.dailyRevenue, from, to)} />
+              <StatusCard
+                statusCounts={data.statusCounts}
+                total={data.totalShipments}
+              />
+            </div>
             <TopAreasCard areas={data.topAreas} />
           </>
         )}

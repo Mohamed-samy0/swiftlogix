@@ -12,6 +12,11 @@ export type TopArea = {
   revenue: string;
 };
 
+export type DailyRevenue = {
+  day: string;
+  total: string;
+};
+
 export type ReportSummary = {
   totalShipments: number;
   deliveredShipments: number;
@@ -20,4 +25,5 @@ export type ReportSummary = {
   outstanding: string;
   statusCounts: StatusCount[];
   topAreas: TopArea[];
+  dailyRevenue: DailyRevenue[];
 };
