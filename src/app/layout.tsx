@@ -15,7 +15,7 @@ const bricolageGrotesque = Bricolage_Grotesque({
 });
 
 export const metadata: Metadata = {
-  title: "SwiftLogix",
+  title: { default: "SwiftLogix", template: "%s | SwiftLogix" },
   description: "Logistics management system",
 };
 

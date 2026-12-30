@@ -4,6 +4,8 @@ import { FreshPage } from "@/components/fresh-page";
 import { Suspense } from "react";
 import { NewShipmentView } from "@/features/shipments/new-shipment-view";
 
+export const metadata = { title: "New shipment" };
+
 export default function NewShipmentPage() {
   return (
     <div className="flex flex-col gap-6">

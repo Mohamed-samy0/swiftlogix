@@ -5,6 +5,8 @@ import { PageHeader } from "@/components/page-header";
 import { ShipmentsView } from "@/features/shipments/shipments-view";
 import { Suspense } from "react";
 
+export const metadata = { title: "Shipments" };
+
 export default function ShipmentsPage() {
   return (
     <>
