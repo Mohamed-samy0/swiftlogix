@@ -11,7 +11,7 @@ import {
 } from "react";
 import { apiFetch, ApiError } from "@/lib/api/client";
 
-export type LoginResult = "ok" | "invalid" | "server-error";
+export type LoginResult = "ok" | "invalid" | "locked" | "server-error";
 
 type AuthContextValue = {
   user: SessionUser | null;
@@ -59,7 +59,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return "ok";
     } catch (error) {
       if (error instanceof ApiError) {
-        return error.status === 401 ? "invalid" : "server-error";
+        if (error.status === 401) return "invalid";
+        if (error.status === 429) return "locked";
+        return "server-error";
       }
       throw error;
     }

@@ -39,3 +39,10 @@ export class ConflictError extends AppError {
     super(message, 409, fields);
   }
 }
+
+/** 429: too many tries in a short time. */
+export class TooManyRequestsError extends AppError {
+  constructor(message: string) {
+    super(message, 429);
+  }
+}
