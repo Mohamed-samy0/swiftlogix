@@ -17,13 +17,11 @@ export const customerSchema = z.object({
     .trim()
     .min(1, "Address is required")
     .max(200, "Address is too long"),
-  areaId: z
-    .number("Choose an area")
-    .int("Choose an area")
-    .positive("Choose an area"),
+  areaId: z.int32("Choose an area").positive("Choose an area"),
   email: z
     .string("Enter a valid email")
     .trim()
+    .max(254)
     .nullable()
     .transform((value) => (value === "" ? null : value))
     .pipe(z.email("Enter a valid email").nullable())

@@ -1,5 +1,5 @@
 import "server-only";
-import { ConflictError, NotFoundError, ValidationError } from "@/lib/errors";
+import { ConflictError, NotFoundError } from "@/lib/errors";
 import { prisma } from "@/lib/prisma";
 import type { PaymentInput } from "@/lib/schemas/payment";
 import { sumDecimals, toMoney } from "@/lib/money";
@@ -28,9 +28,8 @@ export async function addPayment(shipmentId: number, data: PaymentInput) {
     const remaining = shipment.price.minus(paid);
 
     if (remaining.lessThan(data.amount)) {
-      throw new ValidationError({
-        amount: [`Only ${toMoney(remaining)} EGP remaining`],
-      });
+      const message = `Only ${toMoney(remaining)} EGP remaining`;
+      throw new ConflictError(message, { amount: [message] });
     }
 
     await tx.payment.create({ data: { ...data, shipmentId } });

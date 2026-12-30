@@ -100,12 +100,12 @@ export function ShipmentForm({
         toast.success("Shipment updated");
         router.push(`/shipments/${shipment.id}`);
       } else {
-        await apiFetch("/api/shipments", {
-          method: "POST",
-          body: JSON.stringify(values),
-        });
+        const data = await apiFetch<{ shipment: { id: number } }>(
+          "/api/shipments",
+          { method: "POST", body: JSON.stringify(values) },
+        );
         toast.success("Shipment created");
-        router.push("/shipments");
+        router.replace(`/shipments/${data.shipment.id}`);
       }
     } catch (error) {
       if (shipment && error instanceof ApiError && error.status === 409) {

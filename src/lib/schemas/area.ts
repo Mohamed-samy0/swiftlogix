@@ -14,7 +14,8 @@ export const areaSchema = z.object({
   deliveryFee: z
     .number("Delivery fee must be 0 or more")
     .min(0, "Delivery fee must be 0 or more")
-    .max(99999999.99, "Delivery fee is too big"),
+    .max(99999999.99, "Delivery fee is too big")
+    .multipleOf(0.01, "Use at most 2 decimals"),
   isActive: z.boolean(),
 });
 
