@@ -36,6 +36,12 @@ export function LoginForm() {
         setError("root", { message: "Invalid email or password" });
         return;
       }
+      if (result === "locked") {
+        setError("root", {
+          message: "Too many attempts. Try again in 15 minutes.",
+        });
+        return;
+      }
       if (result === "server-error") {
         setError("root", {
           message: "Something went wrong. Please try again.",

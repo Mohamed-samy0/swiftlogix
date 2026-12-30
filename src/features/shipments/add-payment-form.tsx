@@ -58,17 +58,18 @@ export function AddPaymentForm({
       toast.success("Payment added");
       onSaved();
     } catch (error) {
-      if (error instanceof ApiError && error.status === 409) {
-        toast.error(error.message);
-        onSaved();
-        return;
-      }
       const fields = error instanceof ApiError ? error.fields : undefined;
 
       if (fields?.amount) {
         setError("amount", { message: fields.amount.join(", ") });
         return;
       }
+      if (error instanceof ApiError && error.status === 409) {
+        toast.error(error.message);
+        onSaved();
+        return;
+      }
+
       if (fields?.paidAt) {
         setError("paidAt", { message: fields.paidAt[0] });
         return;
