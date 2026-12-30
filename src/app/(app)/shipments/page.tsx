@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { PageHeader } from "@/components/page-header";
+import { NEW_BUTTON, PageHeader } from "@/components/page-header";
 import { ShipmentsView } from "@/features/shipments/shipments-view";
 import { Suspense } from "react";
 
@@ -14,10 +14,7 @@ export default function ShipmentsPage() {
         title="Shipments"
         description="Track every parcel from pickup to delivery."
         action={
-          <Button
-            asChild
-            className="h-11.5 rounded-xl px-5 text-[15px] font-semibold"
-          >
+          <Button asChild className={NEW_BUTTON}>
             <Link href="/shipments/new">
               <Plus className="size-4.5" aria-hidden="true" />
               New shipment

@@ -7,7 +7,7 @@ import type { Area } from "@/types/area";
 import type { Customer } from "@/types/customer";
 import { EmptyState } from "@/components/empty-state";
 import { ErrorState } from "@/components/error-state";
-import { PageHeader } from "@/components/page-header";
+import { NEW_BUTTON, PageHeader } from "@/components/page-header";
 import { Pagination } from "@/components/pagination";
 import { TableSkeleton } from "@/components/table-skeleton";
 import { Input } from "@/components/ui/input";
@@ -127,10 +127,7 @@ export function CustomersView() {
         title="Customers"
         description="Everyone you deliver to, with their shipments and payments."
         action={
-          <Button
-            onClick={openCreateForm}
-            className="h-11.5 rounded-xl px-5 text-[15px] font-semibold"
-          >
+          <Button onClick={openCreateForm} className={NEW_BUTTON}>
             <Plus className="size-4.5" aria-hidden="true" />
             New customer
           </Button>

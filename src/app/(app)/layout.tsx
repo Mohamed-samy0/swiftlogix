@@ -19,7 +19,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
 
       <div className="flex min-w-0 flex-1 flex-col">
         <MobileHeader user={user} />
-        <main className="flex-1 overflow-y-auto px-[clamp(20px,3vw,44px)] py-8">
+        <main className="flex-1 overflow-y-auto px-[clamp(20px,3vw,44px)] py-8 max-md:pb-28">
           {children}
         </main>
       </div>
