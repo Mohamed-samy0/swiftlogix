@@ -76,11 +76,14 @@ export function ReportsView() {
     );
   }
 
+  const period =
+    from === to ? formatDate(from) : `${formatDate(from)} – ${formatDate(to)}`;
+
   return (
     <>
       <PageHeader
         title="Reports"
-        description={`${formatDate(from)} – ${formatDate(to)}`}
+        description={period}
         action={<RangeButtons from={from} to={to} onChange={setRange} />}
       />
       {content}
