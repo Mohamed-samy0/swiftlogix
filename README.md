@@ -17,7 +17,9 @@ A logistics management system for a delivery company: customers, areas, shipment
 
 </div>
 
-> **Status:** all the features are done. The live demo comes next.
+> **Live demo:** [swiftlogix.mohamedsamy.engineer](https://swiftlogix.mohamedsamy.engineer)
+>
+> Log in with `ahmed@swiftlogix.app` and `Password123!`. The data is made up, shared by everyone, and reset from time to time.
 
 ## Overview
 

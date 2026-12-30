@@ -13,7 +13,7 @@
 | Forms | React Hook Form + zodResolver | The forms reuse the same zod schemas as the server, so each rule is written once. Fewer re-renders and less repeated form code. |
 | UI | Tailwind CSS + shadcn/ui | shadcn copies the component code into my project, so I own and customize it. Built on Radix, so it's accessible. |
 | Charts | shadcn Charts (Recharts) | Charts use the same theme colors as the rest of the app, with no extra styling work. |
-| Data fetching | fetch + a small `useAsync` hook | I want to understand loading, errors and refetching myself before adding React Query. |
+| Data fetching | fetch + a small `useApi` hook | Small enough for this app: loading, errors and refetching in one hook, with no extra library. |
 | Testing | Vitest + Postman | Vitest for fast unit tests of pure logic (status transitions, payment status). Postman for the API: status codes, auth and business rules. |
 | Database hosting | Neon | Hosted PostgreSQL for development and production, so I don't install anything locally. I use a `dev` branch while coding and `main` for production. |
 | Hosting | Vercel | Deploys from GitHub on every push, and it can reach Neon over the internet. |
@@ -21,6 +21,6 @@
 ### Not using (yet)
 
 - **Redux:** the only global state is the logged-in user, and Context is enough for that. Everything else comes from the API.
-- **React Query:** useful for caching, but the project is small and I want to learn the basics first (YAGNI).
-- **Auth.js:** I'm building login myself to understand hashing, JWT and cookies.
+- **React Query:** useful for caching, but the project is small and doesn't need it yet (YAGNI).
+- **Auth.js:** one login with email and password is small enough to build directly with jose and bcrypt.
 - **Docker:** Neon runs the database and Vercel runs the app, so I have nothing to containerize.
