@@ -8,13 +8,18 @@ import {
   YAxis,
 } from "recharts";
 import { ChartContainer } from "@/components/ui/chart";
-import { formatDate, formatShortDate } from "@/lib/format";
+import { formatDate, formatMonth, formatShortDate } from "@/lib/format";
+import { groupByMonth } from "@/lib/group-by-month";
+
+const MAX_DAYS = 92;
 
 type RevenueCardProps = {
-  points: { day: string; total: number }[];
+  days: { day: string; total: number }[];
 };
 
-export function RevenueCard({ points }: RevenueCardProps) {
+export function RevenueCard({ days }: RevenueCardProps) {
+  const isMonthly = days.length > MAX_DAYS;
+  const points = isMonthly ? groupByMonth(days) : days;
   const lastPoint = points[points.length - 1];
 
   return (
@@ -23,14 +28,16 @@ export function RevenueCard({ points }: RevenueCardProps) {
         <h2 className="font-heading text-[22px] font-bold tracking-[-0.02em]">
           Revenue over time
         </h2>
-        <span className="text-muted-foreground text-[13px]">EGP per day</span>
+        <span className="text-muted-foreground text-[13px]">
+          {isMonthly ? "EGP per month" : "EGP per day"}
+        </span>
       </div>
       <ChartContainer config={{}} className="aspect-auto h-62.5 w-full">
         <AreaChart data={points} margin={{ top: 10, right: 10 }}>
           <CartesianGrid vertical={false} stroke="#EEF0F6" />
           <XAxis
             dataKey="day"
-            tickFormatter={formatShortDate}
+            tickFormatter={isMonthly ? formatMonth : formatShortDate}
             tickLine={false}
             axisLine={false}
             tickMargin={10}
@@ -39,7 +46,9 @@ export function RevenueCard({ points }: RevenueCardProps) {
           <YAxis width="auto" tickCount={4} tickLine={false} axisLine={false} />
           <Tooltip
             isAnimationActive={false}
-            labelFormatter={(day) => formatDate(String(day))}
+            labelFormatter={(day) =>
+              isMonthly ? formatMonth(String(day)) : formatDate(String(day))
+            }
             formatter={(value) => [
               `${Number(value).toFixed(2)} EGP`,
               "Revenue",

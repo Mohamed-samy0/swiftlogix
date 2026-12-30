@@ -25,3 +25,10 @@ export function formatDateTime(date: string): string {
     minute: "2-digit",
   });
 }
+
+export function formatMonth(date: string): string {
+  return new Date(date).toLocaleDateString("en-GB", {
+    month: "short",
+    year: "numeric",
+  });
+}

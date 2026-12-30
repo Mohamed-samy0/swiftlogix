@@ -63,7 +63,7 @@ export function ReportsView() {
         ) : (
           <>
             <div className="grid gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-              <RevenueCard points={fillDays(data.dailyRevenue, from, to)} />
+              <RevenueCard days={fillDays(data.dailyRevenue, from, to)} />
               <StatusCard
                 statusCounts={data.statusCounts}
                 total={data.totalShipments}
