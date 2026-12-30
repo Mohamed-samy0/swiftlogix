@@ -17,13 +17,11 @@ A logistics management system for a delivery company: customers, areas, shipment
 
 </div>
 
-> **Status:** in progress. Shipments, customers and areas are done. Payments and reports are next.
+> **Status:** all the features are done. The live demo comes next.
 
 ## Overview
 
 Staff sign in, register customers, and create shipments for them. Each shipment moves along a fixed route: **Pending → Picked up → In transit → Delivered**, and can be cancelled until it is in transit. Every step is saved with its time, so anyone can see where a parcel is and what happened to it.
-
-I'm building it to learn full-stack development end to end: database design, API, authentication and UI.
 
 ## Features
 
@@ -46,16 +44,24 @@ I'm building it to learn full-stack development end to end: database design, API
 - Delivery fee for each area
 - Turn an area off to stop new shipments to it, without losing the old ones
 
+**Payments**
+
+- Record cash, card or transfer, and never more than what is left to pay
+- Unpaid, Partial or Paid is calculated from the payments, never typed in
+- A list of every payment, with filters by method and date, and the total of the filtered payments
+- Delete a payment entered by mistake, and the balance goes back up
+
+**Reports**
+
+- Shipments, delivery rate, revenue and unpaid amount for any period
+- Revenue by day, or by month for long periods
+- Shipments by status, and the top 5 areas
+
 **Accounts**
 
 - Login with a JWT in an httpOnly cookie
 - When the session ends, logging in again returns to the same page
-
-**Coming next**
-
-- [ ] Record payments and list them all
-- [ ] Reports with charts
-- [ ] Live demo
+- After 5 wrong passwords, the login is locked for 15 minutes on that device
 
 ## Screenshots
 
@@ -66,6 +72,10 @@ I'm building it to learn full-stack development end to end: database design, API
 | Customer | Cancel a shipment |
 | --- | --- |
 | ![Customer page with totals and shipments](docs/screenshots/customer-details.png) | ![Cancel dialog with an optional reason](docs/screenshots/cancel-shipment.png) |
+
+| Payments | Reports |
+| --- | --- |
+| ![Payments list with filters and a total](docs/screenshots/payments.png) | ![Reports with totals, revenue chart and status chart](docs/screenshots/reports.png) |
 
 <details>
 <summary>Login and mobile</summary>
@@ -85,9 +95,11 @@ I'm building it to learn full-stack development end to end: database design, API
 | --- | --- |
 | Two people change the same shipment at once | The update only runs if the status is still the expected one. Otherwise the API returns `409`, and the page shows the latest status |
 | A shipment saved without its history | The shipment and its first history entry are written together, so one can't exist without the other |
+| Two payments at the same moment add up to more than the price | The shipment row is locked while a payment is saved, so the second one sees the new balance and is refused |
 | Money rounding errors | Amounts are stored and added as `Decimal`, never as floating point numbers |
 | The list getting slow as data grows | Pages are cut in the database, with indexes on the filtered columns |
 | Private data leaking | The password hash never leaves the server, and every private endpoint checks the session |
+| Someone guessing passwords | Wrong tries are counted in the database per email and IP address, and the login is locked after 5 |
 
 ## Tech stack
 
@@ -97,7 +109,8 @@ I'm building it to learn full-stack development end to end: database design, API
 | Forms and validation | React Hook Form and zod, with the same schemas on both sides |
 | Backend | Next.js Route Handlers, Prisma |
 | Database | PostgreSQL on Neon |
-| Tests | Vitest |
+| Tests | Vitest for the logic, Postman for the API |
+| Hosting | Vercel |
 
 Why I chose each one: [docs/tech-decisions.md](docs/tech-decisions.md).
 
@@ -163,20 +176,48 @@ You need Node.js 24 and a free [Neon](https://neon.tech) PostgreSQL project.
 | Command | What it does |
 | --- | --- |
 | `npm run dev` | Start the development server |
-| `npm run build` | Build for production |
+| `npm run build` | Generate the Prisma client and build for production |
 | `npm test` | Run the unit tests |
 | `npm run lint` | Check the code with ESLint |
 | `npm run format` | Format the code with Prettier |
 | `npm run db:studio` | Browse the database |
 
+## Tests
+
+- **Unit tests:** `npm test` checks the status rules, the payment status, the input checks and the date helpers.
+- **API tests:** a [Postman collection](docs/swiftlogix.postman_collection.json) with a test for every business rule. Start the app, then run it on a development database, because it adds test data:
+
+  ```bash
+  npx newman run docs/swiftlogix.postman_collection.json
+  ```
+
+- **Manual tests:** the steps for every user flow are in [docs/test-plan.md](docs/test-plan.md).
+
+## Deployment
+
+The app runs on Vercel, in the same region as the Neon database (Frankfurt). Set `DATABASE_URL`, `DIRECT_URL` and a new `JWT_SECRET` in the Vercel project settings.
+
+New migrations are applied by hand before a deploy. Put the live database URLs in `.env.live.local`, then run:
+
+```bash
+node --env-file=.env.live.local node_modules/prisma/build/index.js migrate deploy
+```
+
+## Known limitations
+
+- There is one kind of user. No sign-up, roles or password reset.
+- Logging out removes the cookie, but a copied token keeps working until it expires, after 1 day at most.
+- A wrong payment can be deleted, but there are no refunds.
+- The page tests are manual. Only the logic and the API are tested automatically.
+
 ## Project structure
 
 ```text
 prisma/          Database schema, migrations and demo data
-docs/            ERD, tech decisions, user flows and task guide
+docs/            ERD, tech decisions, user flows, tests and task list
 src/
   app/           Pages and API routes
-  features/      Screens for each module: areas, customers, shipments
+  features/      Screens for each module: areas, customers, shipments, payments, reports
   components/    Shared UI parts
   services/      Business rules and database queries
   lib/           Helpers, zod schemas and unit tests
