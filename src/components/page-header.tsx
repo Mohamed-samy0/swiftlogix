@@ -1,3 +1,6 @@
+export const NEW_BUTTON =
+  "h-11.5 rounded-lg px-5 text-[15px] font-semibold max-md:fixed max-md:right-4 max-md:bottom-6 max-md:z-10 max-md:h-14 max-md:rounded-2xl max-md:text-base max-md:shadow-lg";
+
 type PageHeaderProps = {
   title: string;
   description?: string;

@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 
+export const metadata = { title: "Page not found" };
+
 export default function NotFound() {
   return (
     <main className="flex min-h-screen flex-col items-center justify-center gap-3.5 p-7 text-center">
@@ -17,7 +19,7 @@ export default function NotFound() {
       </div>
       <Button
         asChild
-        className="h-11 rounded-xl px-4.5 text-base font-semibold"
+        className="h-11 rounded-lg px-4.5 text-base font-semibold"
       >
         <Link href="/shipments">Go to shipments</Link>
       </Button>

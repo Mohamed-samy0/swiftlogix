@@ -3,6 +3,8 @@ import { BrandPanel } from "./_components/brand-panel";
 import { LoginForm } from "./_components/login-form";
 import { Suspense } from "react";
 
+export const metadata = { title: "Log in" };
+
 export default function LoginPage() {
   return (
     <div className="text-foreground flex min-h-screen flex-wrap bg-white">

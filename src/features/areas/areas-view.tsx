@@ -9,7 +9,7 @@ import { ErrorState } from "@/components/error-state";
 import { EmptyState } from "@/components/empty-state";
 import { Input } from "@/components/ui/input";
 import { Plus, Search } from "lucide-react";
-import { PageHeader } from "@/components/page-header";
+import { NEW_BUTTON, PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { AreaForm } from "./area-form";
@@ -89,10 +89,7 @@ export function AreasView() {
         title="Areas"
         description="Delivery zones and the fee charged for each."
         action={
-          <Button
-            onClick={openCreateForm}
-            className="h-11.5 rounded-xl px-5 text-[15px] font-semibold"
-          >
+          <Button onClick={openCreateForm} className={NEW_BUTTON}>
             <Plus className="size-4.5" aria-hidden="true" />
             New area
           </Button>

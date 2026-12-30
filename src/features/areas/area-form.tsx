@@ -65,7 +65,7 @@ export function AreaForm({ area, onCancel, onSaved }: AreaFormProps) {
           id="name"
           aria-invalid={!!errors.name}
           aria-describedby={errors.name ? "name-error" : undefined}
-          className="h-11.5 rounded-xl px-3.5 text-[15px]"
+          className="h-11.5 rounded-lg px-3.5 text-[15px]"
           {...register("name")}
         />
         {errors.name && (
@@ -82,7 +82,7 @@ export function AreaForm({ area, onCancel, onSaved }: AreaFormProps) {
           </Label>
           <select
             id="city"
-            className="border-input h-11.5 rounded-xl border bg-white px-3 text-[15px]"
+            className="border-input h-11.5 rounded-lg border bg-white px-3 text-[15px]"
             {...register("city")}
           >
             {CITIES.map((city) => (
@@ -102,7 +102,7 @@ export function AreaForm({ area, onCancel, onSaved }: AreaFormProps) {
             aria-describedby={
               errors.deliveryFee ? "deliveryFee-error" : undefined
             }
-            className="h-11.5 rounded-xl px-3.5 text-[15px]"
+            className="h-11.5 rounded-lg px-3.5 text-[15px]"
             {...register("deliveryFee", { valueAsNumber: true })}
           />
           {errors.deliveryFee && (
@@ -137,14 +137,14 @@ export function AreaForm({ area, onCancel, onSaved }: AreaFormProps) {
           type="button"
           variant="outline"
           onClick={onCancel}
-          className="h-11.5 rounded-xl bg-white px-5 text-[15px] font-semibold"
+          className="h-11.5 rounded-lg bg-white px-5 text-[15px] font-semibold"
         >
           Cancel
         </Button>
         <Button
           type="submit"
           disabled={isSubmitting}
-          className="h-11.5 rounded-xl px-5 text-[15px] font-semibold"
+          className="h-11.5 rounded-lg px-5 text-[15px] font-semibold"
         >
           {area ? "Save changes" : "Save area"}
         </Button>

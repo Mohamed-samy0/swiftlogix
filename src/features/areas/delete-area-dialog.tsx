@@ -64,11 +64,11 @@ export function DeleteAreaDialog({
     <AlertDialog open={area !== null} onOpenChange={handleClose}>
       <AlertDialogContent className="max-w-85! gap-3.5 rounded-[18px] p-5.5">
         {blockedReason ? (
-          <span className="bg-warning-soft text-warning flex size-11 items-center justify-center rounded-xl">
+          <span className="bg-warning-soft text-warning flex size-11 items-center justify-center rounded-lg">
             <MapPin className="size-5.5" aria-hidden="true" />
           </span>
         ) : (
-          <span className="bg-danger-soft text-danger flex size-11 items-center justify-center rounded-xl">
+          <span className="bg-danger-soft text-danger flex size-11 items-center justify-center rounded-lg">
             <Trash2 className="size-5.5" aria-hidden="true" />
           </span>
         )}
@@ -87,7 +87,7 @@ export function DeleteAreaDialog({
         </div>
 
         <div className="flex flex-wrap justify-end gap-2">
-          <AlertDialogCancel className="h-11 rounded-xl bg-white px-4.5 text-[15px] font-semibold">
+          <AlertDialogCancel className="h-11 rounded-lg bg-white px-4.5 text-[15px] font-semibold">
             {blockedReason ? "Close" : "Cancel"}
           </AlertDialogCancel>
           {!blockedReason && (
@@ -95,7 +95,7 @@ export function DeleteAreaDialog({
               variant="destructive"
               disabled={isDeleting}
               onClick={handleDelete}
-              className="bg-destructive hover:bg-destructive/90 h-11 rounded-xl px-4.5 text-[15px] font-semibold text-white"
+              className="bg-destructive hover:bg-destructive/90 h-11 rounded-lg px-4.5 text-[15px] font-semibold text-white"
             >
               Delete area
             </Button>
@@ -103,7 +103,7 @@ export function DeleteAreaDialog({
           {blockedReason && area?.isActive && (
             <Button
               onClick={handleTurnOff}
-              className="h-11 rounded-xl px-4.5 text-[15px] font-semibold"
+              className="h-11 rounded-lg px-4.5 text-[15px] font-semibold"
             >
               Turn off area
             </Button>

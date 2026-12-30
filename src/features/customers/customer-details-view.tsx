@@ -44,7 +44,7 @@ export function CustomerDetailsView() {
         action={
           <Button
             asChild
-            className="h-11 rounded-xl px-4.5 text-[15px] font-semibold"
+            className="h-11 rounded-lg px-4.5 text-[15px] font-semibold"
           >
             <Link href="/customers">Back to customers</Link>
           </Button>
@@ -87,14 +87,14 @@ export function CustomerDetailsView() {
             variant="outline"
             disabled={areas.length === 0}
             onClick={() => setIsFormOpen(true)}
-            className="h-11.5 gap-2 rounded-xl border-[1.5px] bg-white px-4.5 text-[15px] font-semibold"
+            className="h-11.5 gap-2 rounded-lg border-[1.5px] bg-white px-4.5 text-[15px] font-semibold"
           >
             <Pencil className="size-4.5" aria-hidden="true" />
             Edit
           </Button>
           <Button
             asChild
-            className="h-11.5 gap-2 rounded-xl px-5 text-[15px] font-semibold"
+            className="h-11.5 gap-2 rounded-lg px-5 text-[15px] font-semibold"
           >
             <Link href={`/shipments/new?customerId=${customer.id}`}>
               <Plus className="size-4.5" aria-hidden="true" />

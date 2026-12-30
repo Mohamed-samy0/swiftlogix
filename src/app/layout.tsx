@@ -15,8 +15,12 @@ const bricolageGrotesque = Bricolage_Grotesque({
 });
 
 export const metadata: Metadata = {
-  title: "SwiftLogix",
-  description: "Logistics management system",
+  title: { default: "SwiftLogix", template: "%s | SwiftLogix" },
+  description:
+    "Track shipments, customers and payments from pickup to delivery.",
+  openGraph: {
+    title: "SwiftLogix",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
