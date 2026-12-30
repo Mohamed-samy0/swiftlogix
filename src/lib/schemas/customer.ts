@@ -7,8 +7,16 @@ export const customerSchema = z.object({
     .min(1, "Mobile number is required")
     .transform((value) => value.replace(/\s/g, ""))
     .pipe(z.string().regex(/^01[0125]\d{8}$/, "Enter a valid mobile number")),
-  name: z.string("Name is required").trim().min(1, "Name is required"),
-  address: z.string("Address is required").trim().min(1, "Address is required"),
+  name: z
+    .string("Name is required")
+    .trim()
+    .min(1, "Name is required")
+    .max(100, "Name is too long"),
+  address: z
+    .string("Address is required")
+    .trim()
+    .min(1, "Address is required")
+    .max(200, "Address is too long"),
   areaId: z
     .number("Choose an area")
     .int("Choose an area")

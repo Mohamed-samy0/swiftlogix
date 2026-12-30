@@ -13,7 +13,8 @@ export const shipmentSchema = z.object({
   description: z
     .string("Description is required")
     .trim()
-    .min(1, "Description is required"),
+    .min(1, "Description is required")
+    .max(500, "Description is too long"),
 
   weightKg: z
     .number("Weight must be more than 0")
