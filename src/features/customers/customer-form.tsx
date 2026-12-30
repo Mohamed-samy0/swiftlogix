@@ -75,7 +75,7 @@ export function CustomerForm({
           id="name"
           aria-invalid={!!errors.name}
           aria-describedby={errors.name ? "name-error" : undefined}
-          className="h-12 rounded-xl px-3.5 text-base"
+          className="h-12 rounded-lg px-3.5 text-base"
           {...register("name")}
         />
         {errors.name && (
@@ -95,7 +95,7 @@ export function CustomerForm({
             inputMode="tel"
             aria-invalid={!!errors.phone}
             aria-describedby={errors.phone ? "phone-error" : undefined}
-            className="h-12 rounded-xl px-3.5 text-base tabular-nums"
+            className="h-12 rounded-lg px-3.5 text-base tabular-nums"
             {...register("phone")}
           />
           {errors.phone && (
@@ -113,7 +113,7 @@ export function CustomerForm({
             id="areaId"
             aria-invalid={!!errors.areaId}
             aria-describedby="areaId-help"
-            className="border-input h-12 w-full rounded-xl border bg-white px-3.5 text-base"
+            className="border-input h-12 w-full rounded-lg border bg-white px-3.5 text-base"
             {...register("areaId", { valueAsNumber: true })}
           >
             <option value="">Choose an area</option>
@@ -146,7 +146,7 @@ export function CustomerForm({
           id="address"
           aria-invalid={!!errors.address}
           aria-describedby={errors.address ? "address-error" : undefined}
-          className="h-12 rounded-xl px-3.5 text-base"
+          className="h-12 rounded-lg px-3.5 text-base"
           {...register("address")}
         />
         {errors.address && (
@@ -167,7 +167,7 @@ export function CustomerForm({
           placeholder="name@example.com"
           aria-invalid={!!errors.email}
           aria-describedby={errors.email ? "email-error" : undefined}
-          className="h-12 rounded-xl px-3.5 text-base"
+          className="h-12 rounded-lg px-3.5 text-base"
           {...register("email")}
         />
         {errors.email && (
@@ -187,14 +187,14 @@ export function CustomerForm({
           type="button"
           variant="outline"
           onClick={onCancel}
-          className="h-11.5 rounded-xl bg-white px-5 text-[15px] font-semibold"
+          className="h-11.5 rounded-lg bg-white px-5 text-[15px] font-semibold"
         >
           Cancel
         </Button>
         <Button
           type="submit"
           disabled={isSubmitting}
-          className="h-11.5 rounded-xl px-5 text-[15px] font-semibold"
+          className="h-11.5 rounded-lg px-5 text-[15px] font-semibold"
         >
           {isSubmitting
             ? "Saving..."

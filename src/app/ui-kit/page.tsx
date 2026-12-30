@@ -82,7 +82,7 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <section className="bg-card flex flex-col gap-4 rounded-xl border p-6">
+    <section className="bg-card flex flex-col gap-4 rounded-lg border p-6">
       <h2 className="font-heading text-xl font-bold">{title}</h2>
       {children}
     </section>

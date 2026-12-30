@@ -69,7 +69,7 @@ export function LoginForm() {
           autoComplete="email"
           aria-invalid={!!errors.email}
           aria-describedby={errors.email ? "email-error" : undefined}
-          className="h-12 rounded-xl px-4 text-base"
+          className="h-12 rounded-lg px-4 text-base"
           {...register("email")}
         />
         {errors.email && (
@@ -88,7 +88,7 @@ export function LoginForm() {
           autoComplete="current-password"
           aria-invalid={!!errors.password}
           aria-describedby={errors.password ? "password-error" : undefined}
-          className="h-12 rounded-xl px-4 text-base"
+          className="h-12 rounded-lg px-4 text-base"
           {...register("password")}
         />
         {errors.password && (
@@ -110,7 +110,7 @@ export function LoginForm() {
       <Button
         type="submit"
         disabled={isSubmitting}
-        className="h-13 rounded-xl text-base font-semibold"
+        className="h-13 rounded-lg text-base font-semibold"
       >
         {isSubmitting && <Spinner />}
         {isSubmitting ? "Logging in…" : "Log in"}

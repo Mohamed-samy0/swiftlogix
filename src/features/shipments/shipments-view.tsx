@@ -82,7 +82,7 @@ export function ShipmentsView() {
         action={
           <Button
             asChild
-            className="h-11 rounded-xl px-4.5 text-[15px] font-semibold"
+            className="h-11 rounded-lg px-4.5 text-[15px] font-semibold"
           >
             <Link href="/shipments/new">New shipment</Link>
           </Button>

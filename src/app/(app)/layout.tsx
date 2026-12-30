@@ -13,7 +13,10 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex h-dvh">
-      <aside className="bg-sidebar hidden w-58 shrink-0 md:block">
+      <aside
+        aria-label="Main menu"
+        className="bg-sidebar hidden w-58 shrink-0 md:block"
+      >
         <AppSidebar user={user} />
       </aside>
 

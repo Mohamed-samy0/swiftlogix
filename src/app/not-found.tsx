@@ -17,7 +17,7 @@ export default function NotFound() {
       </div>
       <Button
         asChild
-        className="h-11 rounded-xl px-4.5 text-base font-semibold"
+        className="h-11 rounded-lg px-4.5 text-base font-semibold"
       >
         <Link href="/shipments">Go to shipments</Link>
       </Button>

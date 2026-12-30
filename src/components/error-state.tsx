@@ -24,7 +24,7 @@ export function ErrorState({
       </div>
       <Button
         onClick={onRetry}
-        className="h-11 rounded-xl px-4.5 text-[15px] font-semibold"
+        className="h-11 rounded-lg px-4.5 text-[15px] font-semibold"
       >
         Try again
       </Button>
