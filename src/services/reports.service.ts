@@ -83,6 +83,19 @@ export async function getSummary(from?: Date, before?: Date) {
     }),
   );
 
+  const dailyRevenue = await prisma.$queryRaw<
+    { day: string; total: Prisma.Decimal }[]
+  >`
+  SELECT
+    to_char("paidAt" AT TIME ZONE 'UTC' AT TIME ZONE 'Africa/Cairo', 'YYYY-MM-DD') AS day,
+    SUM("amount") AS total
+  FROM "Payment"
+  WHERE "paidAt" >= ${from ?? new Date(0)}
+    AND "paidAt" < ${before ?? new Date()}
+  GROUP BY day
+  ORDER BY day
+`;
+
   return {
     totalShipments,
     deliveredShipments,
@@ -91,5 +104,6 @@ export async function getSummary(from?: Date, before?: Date) {
     outstanding,
     statusCounts,
     topAreas,
+    dailyRevenue,
   };
 }
