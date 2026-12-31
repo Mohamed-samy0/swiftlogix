@@ -20,3 +20,13 @@ export function useShipment(id: string) {
     queryFn: () => apiFetch<{ shipment: ShipmentDetails }>(path),
   });
 }
+
+export function useShipmentToEdit(id: string) {
+  const path = `/api/shipments/${id}`;
+
+  return useQuery({
+    queryKey: ["shipments", path, "edit"],
+    queryFn: () => apiFetch<{ shipment: ShipmentDetails }>(path),
+    gcTime: 0,
+  });
+}
