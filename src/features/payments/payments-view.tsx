@@ -77,7 +77,7 @@ export function PaymentsView() {
 
   if (isLoading || isPastLastPage || (isUpdating && payments.length === 0)) {
     content = <TableSkeleton label="Loading payments" />;
-  } else if (error) {
+  } else if (error && !data) {
     content = <ErrorState title="Payments didn't load" onRetry={reload} />;
   } else if (payments.length === 0 && hasFilters) {
     content = (
@@ -104,7 +104,7 @@ export function PaymentsView() {
       >
         {content}
       </div>
-      {!error && total > 0 && (
+      {total > 0 && (
         <Pagination
           page={page}
           pageSize={PAGE_SIZE}

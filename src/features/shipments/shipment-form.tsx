@@ -139,7 +139,7 @@ export function ShipmentForm({
     }
   }
 
-  if (areasRequest.error) {
+  if (areasRequest.error && !areasRequest.data) {
     return (
       <ErrorState
         title="Areas didn't load"

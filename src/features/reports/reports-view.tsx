@@ -49,7 +49,7 @@ export function ReportsView() {
 
   let content = <TableSkeleton label="Loading summary" />;
 
-  if (error) {
+  if (error && !data) {
     content = <ErrorState title="Reports didn't load" onRetry={reload} />;
   } else if (data) {
     content = (

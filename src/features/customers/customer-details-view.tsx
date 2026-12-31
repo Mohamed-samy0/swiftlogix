@@ -51,7 +51,7 @@ export function CustomerDetailsView() {
       />
     );
   }
-  if (error) {
+  if (error && !data) {
     return <ErrorState title="Customer didn't load" onRetry={reload} />;
   }
   if (!customer) return <TableSkeleton label="Loading customer" />;

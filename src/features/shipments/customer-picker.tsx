@@ -47,7 +47,8 @@ export function CustomerPicker({
   const highlightedId = isActiveShown ? activeId : String(customers[0]?.id);
 
   let message = null;
-  if (request.error) message = "Customers didn't load. Try another search.";
+  if (request.error && !request.data)
+    message = "Customers didn't load. Try another search.";
   else if (request.isPending) message = "Loading customers...";
   else if (customers.length === 0) message = "No customers found";
 

@@ -114,7 +114,7 @@ export function CustomersView() {
   );
   if (isLoading || isPastLastPage || (isUpdating && customers.length === 0)) {
     content = <TableSkeleton label="Loading customers" />;
-  } else if (error) {
+  } else if (error && !data) {
     content = <ErrorState title="Customers didn't load" onRetry={reload} />;
   } else if (customers.length === 0) {
     content =
@@ -182,7 +182,7 @@ export function CustomersView() {
         >
           {content}
         </div>
-        {!error && total > 0 && (
+        {total > 0 && (
           <Pagination
             page={page}
             pageSize={PAGE_SIZE}

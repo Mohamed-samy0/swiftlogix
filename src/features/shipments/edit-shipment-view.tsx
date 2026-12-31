@@ -36,7 +36,7 @@ export function EditShipmentView() {
       />
     );
   }
-  if (error) {
+  if (error && !data) {
     return <ErrorState title="Shipment didn't load" onRetry={reload} />;
   }
   if (!shipment) return <TableSkeleton label="Loading shipment" />;

@@ -68,7 +68,7 @@ export function ShipmentsView() {
 
   if (isLoading || isPastLastPage || (isUpdating && shipments.length === 0)) {
     content = <TableSkeleton label="Loading shipments" />;
-  } else if (error) {
+  } else if (error && !data) {
     content = <ErrorState title="Shipments didn't load" onRetry={reload} />;
   } else if (shipments.length === 0 && hasFilters) {
     content = (
@@ -103,7 +103,7 @@ export function ShipmentsView() {
       >
         {content}
       </div>
-      {!error && total > 0 && (
+      {total > 0 && (
         <Pagination
           page={page}
           pageSize={PAGE_SIZE}

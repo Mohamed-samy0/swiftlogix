@@ -34,8 +34,9 @@ export function AreasView() {
     refetch: reload,
   } = useAreas(debouncedSearch);
   const queryClient = useQueryClient();
+
   function refreshAreas() {
-    queryClient.invalidateQueries({ queryKey: ["areas"] });
+    queryClient.invalidateQueries();
   }
   const areas = data?.areas ?? [];
 
@@ -76,7 +77,7 @@ export function AreasView() {
   );
   if (isLoading || (isUpdating && areas.length === 0)) {
     content = <TableSkeleton label="Loading areas" />;
-  } else if (error) {
+  } else if (error && !data) {
     content = <ErrorState title="Areas didn't load" onRetry={reload} />;
   } else if (areas.length === 0) {
     content = debouncedSearch ? (
