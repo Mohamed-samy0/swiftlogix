@@ -15,8 +15,9 @@ import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { AreaForm } from "./area-form";
 import { toast } from "sonner";
 import { DeleteAreaDialog } from "./delete-area-dialog";
-import { useApi } from "@/hooks/use-api";
 import { cn } from "@/lib/utils";
+import { useAreas } from "@/hooks/use-areas";
+import { useQueryClient } from "@tanstack/react-query";
 
 export function AreasView() {
   const [search, setSearch] = useState("");
@@ -25,9 +26,17 @@ export function AreasView() {
   const [editingArea, setEditingArea] = useState<Area | null>(null);
   const [deletingArea, setDeletingArea] = useState<Area | null>(null);
 
-  const { data, error, isLoading, reload, isUpdating } = useApi<{
-    areas: Area[];
-  }>(`/api/areas?search=${encodeURIComponent(debouncedSearch)}`);
+  const {
+    data,
+    error,
+    isPending: isLoading,
+    isPlaceholderData: isUpdating,
+    refetch: reload,
+  } = useAreas(debouncedSearch);
+  const queryClient = useQueryClient();
+  function refreshAreas() {
+    queryClient.invalidateQueries({ queryKey: ["areas"] });
+  }
   const areas = data?.areas ?? [];
 
   function openCreateForm() {
@@ -46,7 +55,7 @@ export function AreasView() {
         method: "PATCH",
         body: JSON.stringify({ isActive: !area.isActive }),
       });
-      reload();
+      refreshAreas();
     } catch {
       toast.error(`Couldn't update ${area.name}. Try again.`);
     }
@@ -132,7 +141,7 @@ export function AreasView() {
             onCancel={() => setIsFormOpen(false)}
             onSaved={() => {
               setIsFormOpen(false);
-              reload();
+              refreshAreas();
               toast.success(editingArea ? "Area updated" : "Area created");
             }}
           />
@@ -141,7 +150,7 @@ export function AreasView() {
       <DeleteAreaDialog
         onDeleted={() => {
           setDeletingArea(null);
-          reload();
+          refreshAreas();
         }}
         onTurnOff={toggleActive}
         area={deletingArea}

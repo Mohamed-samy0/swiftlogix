@@ -6,7 +6,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { shipmentSchema, type ShipmentInput } from "@/lib/schemas/shipment";
 import { Button } from "@/components/ui/button";
 import { ParcelFields } from "./parcel-fields";
-import { useApi } from "@/hooks/use-api";
 import type { Area } from "@/types/area";
 import type { Customer, PickedCustomer } from "@/types/customer";
 import { CustomerFields } from "./customer-fields";
@@ -19,6 +18,7 @@ import { ErrorState } from "@/components/error-state";
 import { useState } from "react";
 import type { ShipmentDetails } from "@/types/shipment";
 import { TableSkeleton } from "@/components/table-skeleton";
+import { useAreas } from "@/hooks/use-areas";
 
 type ShipmentFormProps = {
   shipment?: ShipmentDetails;
@@ -58,7 +58,7 @@ export function ShipmentForm({
     shipment?.customer ?? startCustomer ?? null,
   );
 
-  const areasRequest = useApi<{ areas: Area[] }>("/api/areas");
+  const areasRequest = useAreas();
   const areas = areasRequest.data?.areas ?? [];
 
   const areaId = useWatch({ control, name: "areaId" });
@@ -139,7 +139,7 @@ export function ShipmentForm({
       <ErrorState
         title="Areas didn't load"
         onRetry={() => {
-          areasRequest.reload();
+          areasRequest.refetch();
         }}
       />
     );

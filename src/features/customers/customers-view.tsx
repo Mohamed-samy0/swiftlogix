@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Plus, Search } from "lucide-react";
-import type { Area } from "@/types/area";
 import type { Customer } from "@/types/customer";
 import { EmptyState } from "@/components/empty-state";
 import { ErrorState } from "@/components/error-state";
@@ -19,6 +18,7 @@ import { DeleteCustomerDialog } from "./delete-customer-dialog";
 import { useApi } from "@/hooks/use-api";
 import { cn } from "@/lib/utils";
 import { parsePage } from "@/lib/parse-page";
+import { useAreas } from "@/hooks/use-areas";
 
 const PAGE_SIZE = 10;
 
@@ -48,7 +48,7 @@ export function CustomersView() {
   const lastPage = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const isPastLastPage = !!data && !isUpdating && page > lastPage;
 
-  const areasRequest = useApi<{ areas: Area[] }>("/api/areas");
+  const areasRequest = useAreas();
   const areas = areasRequest.data?.areas ?? [];
 
   function openCreateForm() {

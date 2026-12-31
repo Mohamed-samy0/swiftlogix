@@ -1,12 +1,11 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Search } from "lucide-react";
-import type { Area } from "@/types/area";
-import { useApi } from "@/hooks/use-api";
 import { SHIPMENT_STATUSES } from "@/lib/constants";
 import { STATUS_STYLES } from "@/components/status-badge";
 import { Input } from "@/components/ui/input";
 import { DateRangeFilter } from "@/components/date-range-filter";
+import { useAreas } from "@/hooks/use-areas";
 
 export function ShipmentsFilters() {
   const searchParams = useSearchParams();
@@ -20,7 +19,7 @@ export function ShipmentsFilters() {
 
   if (draft === debouncedSearch) setDraft(null);
 
-  const areasRequest = useApi<{ areas: Area[] }>("/api/areas");
+  const areasRequest = useAreas();
   const areas = areasRequest.data?.areas ?? [];
 
   function setFilter(name: string, value: string) {

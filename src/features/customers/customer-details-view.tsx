@@ -16,10 +16,10 @@ import { CustomerContactCard } from "./customer-contact-card";
 import { CustomerStats } from "./customer-stats";
 import { CustomerShipmentsTable } from "./customer-shipments-table";
 import { CustomerFormDialog } from "./customer-form-dialog";
-import type { Area } from "@/types/area";
 import { toast } from "sonner";
 import { DeleteCustomerDialog } from "./delete-customer-dialog";
 import { useApi } from "@/hooks/use-api";
+import { useAreas } from "@/hooks/use-areas";
 
 export function CustomerDetailsView() {
   const { id } = useParams<{ id: string }>();
@@ -29,7 +29,7 @@ export function CustomerDetailsView() {
   );
 
   const customer = data?.customer;
-  const areasRequest = useApi<{ areas: Area[] }>("/api/areas");
+  const areasRequest = useAreas();
   const areas = areasRequest.data?.areas ?? [];
 
   const [isFormOpen, setIsFormOpen] = useState(false);
