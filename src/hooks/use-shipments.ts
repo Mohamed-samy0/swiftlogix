@@ -1,5 +1,5 @@
 import { apiFetch } from "@/lib/api/client";
-import type { ShipmentListItem } from "@/types/shipment";
+import type { ShipmentDetails, ShipmentListItem } from "@/types/shipment";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 
 export function useShipments(query: URLSearchParams) {
@@ -9,5 +9,14 @@ export function useShipments(query: URLSearchParams) {
     queryKey: ["shipments", path],
     queryFn: () => apiFetch<{ items: ShipmentListItem[]; total: number }>(path),
     placeholderData: keepPreviousData,
+  });
+}
+
+export function useShipment(id: string) {
+  const path = `/api/shipments/${id}`;
+
+  return useQuery({
+    queryKey: ["shipments", path],
+    queryFn: () => apiFetch<{ shipment: ShipmentDetails }>(path),
   });
 }

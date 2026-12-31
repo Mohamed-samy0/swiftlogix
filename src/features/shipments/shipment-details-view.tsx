@@ -4,8 +4,6 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
 import { ApiError } from "@/lib/api/client";
-import type { ShipmentDetails } from "@/types/shipment";
-import { useApi } from "@/hooks/use-api";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/empty-state";
 import { ErrorState } from "@/components/error-state";
@@ -15,12 +13,17 @@ import { ShipmentInfoCard } from "./shipment-info-card";
 import { ShipmentRoute } from "./shipment-route";
 import { ShipmentPaymentsCard } from "./shipment-payments-card";
 import { ShipmentActions } from "./shipment-actions";
+import { useQueryClient } from "@tanstack/react-query";
+import { useShipment } from "@/hooks/use-shipments";
 
 export function ShipmentDetailsView() {
   const { id } = useParams<{ id: string }>();
-  const { data, error, reload } = useApi<{ shipment: ShipmentDetails }>(
-    `/api/shipments/${id}`,
-  );
+  const { data, error, refetch: reload } = useShipment(id);
+  const queryClient = useQueryClient();
+
+  function refreshAll() {
+    queryClient.invalidateQueries();
+  }
   const shipment = data?.shipment;
 
   if (error instanceof ApiError && error.status === 404) {
@@ -60,12 +63,12 @@ export function ShipmentDetailsView() {
           </h1>
           <StatusBadge status={shipment.status} />
         </div>
-        <ShipmentActions shipment={shipment} onChanged={reload} />
+        <ShipmentActions shipment={shipment} onChanged={refreshAll} />
       </header>
       <ShipmentRoute shipment={shipment} />
       <div className="flex flex-wrap items-start gap-6">
         <ShipmentInfoCard shipment={shipment} />
-        <ShipmentPaymentsCard shipment={shipment} onChanged={reload} />
+        <ShipmentPaymentsCard shipment={shipment} onChanged={refreshAll} />
       </div>
     </div>
   );

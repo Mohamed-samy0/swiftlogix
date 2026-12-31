@@ -19,6 +19,7 @@ import { useState } from "react";
 import type { ShipmentDetails } from "@/types/shipment";
 import { TableSkeleton } from "@/components/table-skeleton";
 import { useAreas } from "@/hooks/use-areas";
+import { useQueryClient } from "@tanstack/react-query";
 
 type ShipmentFormProps = {
   shipment?: ShipmentDetails;
@@ -53,6 +54,7 @@ export function ShipmentForm({
   });
 
   const router = useRouter();
+  const queryClient = useQueryClient();
 
   const [customer, setCustomer] = useState<PickedCustomer | null>(
     shipment?.customer ?? startCustomer ?? null,
@@ -98,6 +100,7 @@ export function ShipmentForm({
           body: JSON.stringify(values),
         });
         toast.success("Shipment updated");
+        queryClient.invalidateQueries();
         router.push(`/shipments/${shipment.id}`);
       } else {
         const data = await apiFetch<{ shipment: { id: number } }>(
@@ -105,11 +108,13 @@ export function ShipmentForm({
           { method: "POST", body: JSON.stringify(values) },
         );
         toast.success("Shipment created");
+        queryClient.invalidateQueries();
         router.replace(`/shipments/${data.shipment.id}`);
       }
     } catch (error) {
       if (shipment && error instanceof ApiError && error.status === 409) {
         toast.error(error.message);
+        queryClient.invalidateQueries();
         router.push(`/shipments/${shipment.id}`);
         return;
       }
