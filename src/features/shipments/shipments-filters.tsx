@@ -1,19 +1,17 @@
 import { useEffect, useState } from "react";
-import { useSearchParams } from "next/navigation";
 import { Search } from "lucide-react";
 import { SHIPMENT_STATUSES } from "@/lib/constants";
 import { STATUS_STYLES } from "@/components/status-badge";
 import { Input } from "@/components/ui/input";
 import { DateRangeFilter } from "@/components/date-range-filter";
 import { useAreas } from "@/hooks/use-areas";
+import { shipmentFilters } from "@/lib/url-filters";
+import { useQueryStates } from "nuqs";
 
 export function ShipmentsFilters() {
-  const searchParams = useSearchParams();
-  const status = searchParams.get("status") ?? "";
-  const areaId = searchParams.get("areaId") ?? "";
-  const from = searchParams.get("from") ?? "";
-  const to = searchParams.get("to") ?? "";
-  const debouncedSearch = searchParams.get("q") ?? "";
+  const [{ q: debouncedSearch, status, areaId, from, to }, setFilters] =
+    useQueryStates(shipmentFilters);
+
   const [draft, setDraft] = useState<string | null>(null);
   const search = draft ?? debouncedSearch;
 
@@ -22,33 +20,13 @@ export function ShipmentsFilters() {
   const areasRequest = useAreas();
   const areas = areasRequest.data?.areas ?? [];
 
-  function setFilter(name: string, value: string) {
-    const params = new URLSearchParams(searchParams.toString());
-    params.set(name, value);
-    params.set("page", "1");
-    window.history.replaceState(null, "", `?${params.toString()}`);
-  }
-
-  function setDates(newFrom: string, newTo: string) {
-    const params = new URLSearchParams(searchParams.toString());
-    params.set("from", newFrom);
-    params.set("to", newTo);
-    params.set("page", "1");
-    window.history.replaceState(null, "", `?${params.toString()}`);
-  }
-
   useEffect(() => {
     if (draft === null) return;
 
-    const timer = setTimeout(() => {
-      const params = new URLSearchParams(searchParams.toString());
-      params.set("q", draft);
-      params.set("page", "1");
-      window.history.replaceState(null, "", `?${params.toString()}`);
-    }, 300);
+    const timer = setTimeout(() => setFilters({ q: draft, page: 1 }), 300);
 
     return () => clearTimeout(timer);
-  }, [draft, searchParams]);
+  }, [draft, setFilters]);
 
   return (
     <div className="flex flex-wrap gap-3 border-b p-4">
@@ -70,7 +48,9 @@ export function ShipmentsFilters() {
         aria-label="Status"
         className="border-input h-11 rounded-[11px] border bg-white px-3 text-[15px]"
         value={status}
-        onChange={(event) => setFilter("status", event.target.value)}
+        onChange={(event) =>
+          setFilters({ status: event.target.value, page: 1 })
+        }
       >
         <option value="">All statuses</option>
         {SHIPMENT_STATUSES.map((value) => (
@@ -83,7 +63,9 @@ export function ShipmentsFilters() {
         aria-label="Area"
         className="border-input h-11 rounded-[11px] border bg-white px-3 text-[15px]"
         value={areaId}
-        onChange={(event) => setFilter("areaId", event.target.value)}
+        onChange={(event) =>
+          setFilters({ areaId: event.target.value, page: 1 })
+        }
       >
         <option value="">All areas</option>
         {areas.map((area) => (
@@ -92,7 +74,13 @@ export function ShipmentsFilters() {
           </option>
         ))}
       </select>
-      <DateRangeFilter from={from} to={to} onChange={setDates} />
+      <DateRangeFilter
+        from={from}
+        to={to}
+        onChange={(newFrom, newTo) =>
+          setFilters({ from: newFrom, to: newTo, page: 1 })
+        }
+      />
     </div>
   );
 }

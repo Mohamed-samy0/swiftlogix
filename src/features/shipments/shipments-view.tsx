@@ -7,24 +7,19 @@ import { ErrorState } from "@/components/error-state";
 import { TableSkeleton } from "@/components/table-skeleton";
 import { ShipmentsTable } from "./shipments-table";
 import { ShipmentsFilters } from "./shipments-filters";
-import { useSearchParams } from "next/navigation";
-import { parsePage } from "@/lib/parse-page";
 import { Pagination } from "@/components/pagination";
 import { cn } from "@/lib/utils";
 import { useEffect } from "react";
 import { getDayStart } from "@/lib/day-start";
 import { useShipments } from "@/hooks/use-shipments";
+import { useQueryStates } from "nuqs";
+import { shipmentFilters } from "@/lib/url-filters";
 
 const PAGE_SIZE = 8;
 
 export function ShipmentsView() {
-  const searchParams = useSearchParams();
-  const page = parsePage(searchParams.get("page"));
-  const status = searchParams.get("status") ?? "";
-  const areaId = searchParams.get("areaId") ?? "";
-  const from = searchParams.get("from") ?? "";
-  const to = searchParams.get("to") ?? "";
-  const debouncedSearch = searchParams.get("q") ?? "";
+  const [{ q: debouncedSearch, status, areaId, from, to, page }, setFilters] =
+    useQueryStates(shipmentFilters);
 
   const query = new URLSearchParams({
     search: debouncedSearch,
@@ -51,18 +46,12 @@ export function ShipmentsView() {
   const hasFilters = !!(debouncedSearch || status || areaId || from || to);
 
   function setPage(newPage: number) {
-    const params = new URLSearchParams(searchParams.toString());
-    params.set("page", String(newPage));
-    window.history.replaceState(null, "", `?${params.toString()}`);
+    setFilters({ page: newPage });
   }
 
   useEffect(() => {
-    if (!isPastLastPage) return;
-
-    const params = new URLSearchParams(searchParams.toString());
-    params.set("page", String(lastPage));
-    window.history.replaceState(null, "", `?${params.toString()}`);
-  }, [isPastLastPage, lastPage, searchParams]);
+    if (isPastLastPage) setFilters({ page: lastPage });
+  }, [isPastLastPage, lastPage, setFilters]);
 
   let content = <ShipmentsTable shipments={shipments} />;
 
