@@ -6,7 +6,6 @@ import { EmptyState } from "@/components/empty-state";
 import { ErrorState } from "@/components/error-state";
 import { Pagination } from "@/components/pagination";
 import { TableSkeleton } from "@/components/table-skeleton";
-import { useApi } from "@/hooks/use-api";
 import { getDayStart } from "@/lib/day-start";
 import { parsePage } from "@/lib/parse-page";
 import { cn } from "@/lib/utils";
@@ -14,6 +13,8 @@ import type { PaymentListItem } from "@/types/payment";
 import { PaymentsFilters } from "./payments-filters";
 import { PaymentsTable } from "./payments-table";
 import { DeletePaymentDialog } from "./delete-payment-dialog";
+import { usePayments } from "@/hooks/use-payments";
+import { useQueryClient } from "@tanstack/react-query";
 
 const PAGE_SIZE = 8;
 
@@ -34,11 +35,16 @@ export function PaymentsView() {
     pageSize: String(PAGE_SIZE),
   });
 
-  const { data, error, isLoading, isUpdating, reload } = useApi<{
-    items: PaymentListItem[];
-    total: number;
-    totalAmount: string;
-  }>(`/api/payments?${query}`);
+  const {
+    data,
+    error,
+    isPending: isLoading,
+    isPlaceholderData: isUpdating,
+    refetch: reload,
+  } = usePayments(query);
+
+  const queryClient = useQueryClient();
+
   const payments = data?.items ?? [];
   const total = data?.total ?? 0;
   const totalAmount = data?.totalAmount ?? "0.00";
@@ -112,7 +118,7 @@ export function PaymentsView() {
         onClose={() => setDeletingPayment(null)}
         onDelete={() => {
           setDeletingPayment(null);
-          reload();
+          queryClient.invalidateQueries();
         }}
       />
     </section>

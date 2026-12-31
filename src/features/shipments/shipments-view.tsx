@@ -1,8 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import type { ShipmentListItem } from "@/types/shipment";
-import { useApi } from "@/hooks/use-api";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/empty-state";
 import { ErrorState } from "@/components/error-state";
@@ -15,6 +13,7 @@ import { Pagination } from "@/components/pagination";
 import { cn } from "@/lib/utils";
 import { useEffect } from "react";
 import { getDayStart } from "@/lib/day-start";
+import { useShipments } from "@/hooks/use-shipments";
 
 const PAGE_SIZE = 8;
 
@@ -37,10 +36,14 @@ export function ShipmentsView() {
     pageSize: String(PAGE_SIZE),
   });
 
-  const { data, error, isLoading, reload, isUpdating } = useApi<{
-    items: ShipmentListItem[];
-    total: number;
-  }>(`/api/shipments?${query}`);
+  const {
+    data,
+    error,
+    isPending: isLoading,
+    isPlaceholderData: isUpdating,
+    refetch: reload,
+  } = useShipments(query);
+
   const shipments = data?.items ?? [];
   const total = data?.total ?? 0;
   const lastPage = Math.max(1, Math.ceil(total / PAGE_SIZE));

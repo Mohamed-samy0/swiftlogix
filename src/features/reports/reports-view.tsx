@@ -4,10 +4,8 @@ import { useSearchParams } from "next/navigation";
 import { ErrorState } from "@/components/error-state";
 import { PageHeader } from "@/components/page-header";
 import { TableSkeleton } from "@/components/table-skeleton";
-import { useApi } from "@/hooks/use-api";
 import { getDayStart } from "@/lib/day-start";
 import { formatDate } from "@/lib/format";
-import type { ReportSummary } from "@/types/report";
 import { getLastDays, RangeButtons } from "./range-buttons";
 import { SummaryCards } from "./summary-cards";
 import { StatusCard } from "./status-card";
@@ -17,6 +15,7 @@ import { EmptyPeriod } from "./empty-period";
 import { parseISO } from "date-fns";
 import { RevenueCard } from "./revenue-card";
 import { fillDays } from "@/lib/fill-days";
+import { useReports } from "@/hooks/use-reports";
 
 export function ReportsView() {
   const searchParams = useSearchParams();
@@ -34,9 +33,12 @@ export function ReportsView() {
     before: getDayStart(to, 1),
   });
 
-  const { data, error, isUpdating, reload } = useApi<ReportSummary>(
-    `/api/reports/summary?${query}`,
-  );
+  const {
+    data,
+    error,
+    isPlaceholderData: isUpdating,
+    refetch: reload,
+  } = useReports(query);
 
   function setRange(newFrom: string, newTo: string) {
     const params = new URLSearchParams(searchParams);
