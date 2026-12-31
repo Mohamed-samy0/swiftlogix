@@ -3,6 +3,7 @@ import { Figtree, Bricolage_Grotesque } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/contexts/auth-context";
 import { Toaster } from "@/components/ui/sonner";
+import { NuqsAdapter } from "nuqs/adapters/next/app";
 
 const figtree = Figtree({
   variable: "--font-figtree",
@@ -30,7 +31,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${figtree.variable} ${bricolageGrotesque.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
-        <AuthProvider>{children}</AuthProvider>
+        <NuqsAdapter>
+          <AuthProvider>{children}</AuthProvider>
+        </NuqsAdapter>
         <Toaster />
       </body>
     </html>

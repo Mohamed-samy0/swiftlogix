@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useSearchParams } from "next/navigation";
 import { Plus, Search } from "lucide-react";
 import type { Customer } from "@/types/customer";
 import { EmptyState } from "@/components/empty-state";
@@ -16,19 +15,19 @@ import { CustomerFormDialog } from "./customer-form-dialog";
 import { toast } from "sonner";
 import { DeleteCustomerDialog } from "./delete-customer-dialog";
 import { cn } from "@/lib/utils";
-import { parsePage } from "@/lib/parse-page";
 import { useAreas } from "@/hooks/use-areas";
 import { useQueryClient } from "@tanstack/react-query";
 import { useCustomers } from "@/hooks/use-customers";
+import { useQueryStates } from "nuqs";
+import { customerFilters } from "@/lib/url-filters";
 
 const PAGE_SIZE = 10;
 
 export function CustomersView() {
   const [isFormOpen, setIsFormOpen] = useState(false);
-  const searchParams = useSearchParams();
-  const page = parsePage(searchParams.get("page"));
-  const areaId = searchParams.get("areaId") ?? "";
-  const debouncedSearch = searchParams.get("q") ?? "";
+  const [{ q: debouncedSearch, areaId, page }, setFilters] =
+    useQueryStates(customerFilters);
+
   const [editingCustomer, setEditingCustomer] = useState<Customer | null>(null);
   const [deletingCustomer, setDeletingCustomer] = useState<Customer | null>(
     null,
@@ -72,38 +71,24 @@ export function CustomersView() {
   }
 
   function setPage(newPage: number) {
-    const params = new URLSearchParams(searchParams.toString());
-    params.set("page", String(newPage));
-    window.history.replaceState(null, "", `?${params.toString()}`);
+    setFilters({ page: newPage });
   }
 
   function setAreaId(newAreaId: string) {
-    const params = new URLSearchParams(searchParams.toString());
-    params.set("areaId", newAreaId);
-    params.set("page", "1");
-    window.history.replaceState(null, "", `?${params.toString()}`);
+    setFilters({ areaId: newAreaId, page: 1 });
   }
 
   useEffect(() => {
     if (draft === null) return;
 
-    const timer = setTimeout(() => {
-      const params = new URLSearchParams(searchParams.toString());
-      params.set("q", draft);
-      params.set("page", "1");
-      window.history.replaceState(null, "", `?${params.toString()}`);
-    }, 300);
+    const timer = setTimeout(() => setFilters({ q: draft, page: 1 }), 300);
 
     return () => clearTimeout(timer);
-  }, [draft, searchParams]);
+  }, [draft, setFilters]);
 
   useEffect(() => {
-    if (!isPastLastPage) return;
-
-    const params = new URLSearchParams(searchParams.toString());
-    params.set("page", String(lastPage));
-    window.history.replaceState(null, "", `?${params.toString()}`);
-  }, [isPastLastPage, lastPage, searchParams]);
+    if (isPastLastPage) setFilters({ page: lastPage });
+  }, [isPastLastPage, lastPage, setFilters]);
 
   let content = (
     <CustomersTable
