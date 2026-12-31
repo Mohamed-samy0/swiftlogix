@@ -21,6 +21,7 @@ export function useShipment(id: string) {
   });
 }
 
+// The edit form copies this data once, when it opens, so it is never read from the cache.
 export function useShipmentToEdit(id: string) {
   const path = `/api/shipments/${id}`;
 

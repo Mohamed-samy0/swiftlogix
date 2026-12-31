@@ -1,5 +1,5 @@
 import { apiFetch } from "@/lib/api/client";
-import { PaymentListItem } from "@/types/payment";
+import type { PaymentListItem } from "@/types/payment";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 
 type PaymentsPage = {

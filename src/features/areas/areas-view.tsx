@@ -35,7 +35,7 @@ export function AreasView() {
   } = useAreas(debouncedSearch);
   const queryClient = useQueryClient();
 
-  function refreshAreas() {
+  function refreshAll() {
     queryClient.invalidateQueries();
   }
   const areas = data?.areas ?? [];
@@ -56,7 +56,7 @@ export function AreasView() {
         method: "PATCH",
         body: JSON.stringify({ isActive: !area.isActive }),
       });
-      refreshAreas();
+      refreshAll();
     } catch {
       toast.error(`Couldn't update ${area.name}. Try again.`);
     }
@@ -142,7 +142,7 @@ export function AreasView() {
             onCancel={() => setIsFormOpen(false)}
             onSaved={() => {
               setIsFormOpen(false);
-              refreshAreas();
+              refreshAll();
               toast.success(editingArea ? "Area updated" : "Area created");
             }}
           />
@@ -151,7 +151,7 @@ export function AreasView() {
       <DeleteAreaDialog
         onDeleted={() => {
           setDeletingArea(null);
-          refreshAreas();
+          refreshAll();
         }}
         onTurnOff={toggleActive}
         area={deletingArea}

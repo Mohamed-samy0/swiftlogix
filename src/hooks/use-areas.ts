@@ -1,5 +1,5 @@
 import { apiFetch } from "@/lib/api/client";
-import { Area } from "@/types/area";
+import type { Area } from "@/types/area";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 
 export function useAreas(search = "") {
