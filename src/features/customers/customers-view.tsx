@@ -15,10 +15,11 @@ import { Button } from "@/components/ui/button";
 import { CustomerFormDialog } from "./customer-form-dialog";
 import { toast } from "sonner";
 import { DeleteCustomerDialog } from "./delete-customer-dialog";
-import { useApi } from "@/hooks/use-api";
 import { cn } from "@/lib/utils";
 import { parsePage } from "@/lib/parse-page";
 import { useAreas } from "@/hooks/use-areas";
+import { useQueryClient } from "@tanstack/react-query";
+import { useCustomers } from "@/hooks/use-customers";
 
 const PAGE_SIZE = 10;
 
@@ -37,12 +38,21 @@ export function CustomersView() {
 
   if (draft === debouncedSearch) setDraft(null);
 
-  const { data, error, isLoading, reload, isUpdating } = useApi<{
-    items: Customer[];
-    total: number;
-  }>(
-    `/api/customers?search=${encodeURIComponent(debouncedSearch)}&areaId=${areaId}&page=${page}&pageSize=${PAGE_SIZE}`,
-  );
+  const query = new URLSearchParams({
+    search: debouncedSearch,
+    areaId,
+    page: String(page),
+    pageSize: String(PAGE_SIZE),
+  });
+
+  const {
+    data,
+    error,
+    isPending: isLoading,
+    isPlaceholderData: isUpdating,
+    refetch: reload,
+  } = useCustomers(query);
+  const queryClient = useQueryClient();
   const customers = data?.items ?? [];
   const total = data?.total ?? 0;
   const lastPage = Math.max(1, Math.ceil(total / PAGE_SIZE));
@@ -189,7 +199,7 @@ export function CustomersView() {
         onSaved={() => {
           setIsFormOpen(false);
           if (!editingCustomer) setPage(1);
-          reload();
+          queryClient.invalidateQueries();
           toast.success(
             editingCustomer ? "Customer updated" : "Customer added",
           );
@@ -202,7 +212,7 @@ export function CustomersView() {
         onDeleted={() => {
           if (customers.length === 1 && page > 1) setPage(page - 1);
           setDeletingCustomer(null);
-          reload();
+          queryClient.invalidateQueries();
         }}
       />
     </>
