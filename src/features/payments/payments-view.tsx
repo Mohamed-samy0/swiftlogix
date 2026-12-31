@@ -1,30 +1,28 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useSearchParams } from "next/navigation";
 import { EmptyState } from "@/components/empty-state";
 import { ErrorState } from "@/components/error-state";
 import { Pagination } from "@/components/pagination";
 import { TableSkeleton } from "@/components/table-skeleton";
-import { useApi } from "@/hooks/use-api";
 import { getDayStart } from "@/lib/day-start";
-import { parsePage } from "@/lib/parse-page";
 import { cn } from "@/lib/utils";
 import type { PaymentListItem } from "@/types/payment";
 import { PaymentsFilters } from "./payments-filters";
 import { PaymentsTable } from "./payments-table";
 import { DeletePaymentDialog } from "./delete-payment-dialog";
+import { usePayments } from "@/hooks/use-payments";
+import { useQueryClient } from "@tanstack/react-query";
+import { useQueryStates } from "nuqs";
+import { paymentFilters } from "@/lib/url-filters";
 
 const PAGE_SIZE = 8;
 
 export function PaymentsView() {
   const [deletingPayment, setDeletingPayment] =
     useState<PaymentListItem | null>(null);
-  const searchParams = useSearchParams();
-  const page = parsePage(searchParams.get("page"));
-  const method = searchParams.get("method") ?? "";
-  const from = searchParams.get("from") ?? "";
-  const to = searchParams.get("to") ?? "";
+  const [{ method, from, to, page }, setFilters] =
+    useQueryStates(paymentFilters);
 
   const query = new URLSearchParams({
     method,
@@ -34,11 +32,16 @@ export function PaymentsView() {
     pageSize: String(PAGE_SIZE),
   });
 
-  const { data, error, isLoading, isUpdating, reload } = useApi<{
-    items: PaymentListItem[];
-    total: number;
-    totalAmount: string;
-  }>(`/api/payments?${query}`);
+  const {
+    data,
+    error,
+    isPending: isLoading,
+    isPlaceholderData: isUpdating,
+    refetch: reload,
+  } = usePayments(query);
+
+  const queryClient = useQueryClient();
+
   const payments = data?.items ?? [];
   const total = data?.total ?? 0;
   const totalAmount = data?.totalAmount ?? "0.00";
@@ -47,18 +50,12 @@ export function PaymentsView() {
   const hasFilters = !!(method || from || to);
 
   function setPage(newPage: number) {
-    const params = new URLSearchParams(searchParams.toString());
-    params.set("page", String(newPage));
-    window.history.replaceState(null, "", `?${params.toString()}`);
+    setFilters({ page: newPage });
   }
 
   useEffect(() => {
-    if (!isPastLastPage) return;
-
-    const params = new URLSearchParams(searchParams.toString());
-    params.set("page", String(lastPage));
-    window.history.replaceState(null, "", `?${params.toString()}`);
-  }, [isPastLastPage, lastPage, searchParams]);
+    if (isPastLastPage) setFilters({ page: lastPage });
+  }, [isPastLastPage, lastPage, setFilters]);
 
   let content = (
     <PaymentsTable
@@ -71,7 +68,7 @@ export function PaymentsView() {
 
   if (isLoading || isPastLastPage || (isUpdating && payments.length === 0)) {
     content = <TableSkeleton label="Loading payments" />;
-  } else if (error) {
+  } else if (error && !data) {
     content = <ErrorState title="Payments didn't load" onRetry={reload} />;
   } else if (payments.length === 0 && hasFilters) {
     content = (
@@ -98,7 +95,7 @@ export function PaymentsView() {
       >
         {content}
       </div>
-      {!error && total > 0 && (
+      {total > 0 && (
         <Pagination
           page={page}
           pageSize={PAGE_SIZE}
@@ -112,7 +109,7 @@ export function PaymentsView() {
         onClose={() => setDeletingPayment(null)}
         onDelete={() => {
           setDeletingPayment(null);
-          reload();
+          queryClient.invalidateQueries();
         }}
       />
     </section>

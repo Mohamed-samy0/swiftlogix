@@ -1,9 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useSearchParams } from "next/navigation";
 import { Plus, Search } from "lucide-react";
-import type { Area } from "@/types/area";
 import type { Customer } from "@/types/customer";
 import { EmptyState } from "@/components/empty-state";
 import { ErrorState } from "@/components/error-state";
@@ -16,18 +14,20 @@ import { Button } from "@/components/ui/button";
 import { CustomerFormDialog } from "./customer-form-dialog";
 import { toast } from "sonner";
 import { DeleteCustomerDialog } from "./delete-customer-dialog";
-import { useApi } from "@/hooks/use-api";
 import { cn } from "@/lib/utils";
-import { parsePage } from "@/lib/parse-page";
+import { useAreas } from "@/hooks/use-areas";
+import { useQueryClient } from "@tanstack/react-query";
+import { useCustomers } from "@/hooks/use-customers";
+import { useQueryStates } from "nuqs";
+import { customerFilters } from "@/lib/url-filters";
 
 const PAGE_SIZE = 10;
 
 export function CustomersView() {
   const [isFormOpen, setIsFormOpen] = useState(false);
-  const searchParams = useSearchParams();
-  const page = parsePage(searchParams.get("page"));
-  const areaId = searchParams.get("areaId") ?? "";
-  const debouncedSearch = searchParams.get("q") ?? "";
+  const [{ q: debouncedSearch, areaId, page }, setFilters] =
+    useQueryStates(customerFilters);
+
   const [editingCustomer, setEditingCustomer] = useState<Customer | null>(null);
   const [deletingCustomer, setDeletingCustomer] = useState<Customer | null>(
     null,
@@ -37,18 +37,27 @@ export function CustomersView() {
 
   if (draft === debouncedSearch) setDraft(null);
 
-  const { data, error, isLoading, reload, isUpdating } = useApi<{
-    items: Customer[];
-    total: number;
-  }>(
-    `/api/customers?search=${encodeURIComponent(debouncedSearch)}&areaId=${areaId}&page=${page}&pageSize=${PAGE_SIZE}`,
-  );
+  const query = new URLSearchParams({
+    search: debouncedSearch,
+    areaId,
+    page: String(page),
+    pageSize: String(PAGE_SIZE),
+  });
+
+  const {
+    data,
+    error,
+    isPending: isLoading,
+    isPlaceholderData: isUpdating,
+    refetch: reload,
+  } = useCustomers(query);
+  const queryClient = useQueryClient();
   const customers = data?.items ?? [];
   const total = data?.total ?? 0;
   const lastPage = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const isPastLastPage = !!data && !isUpdating && page > lastPage;
 
-  const areasRequest = useApi<{ areas: Area[] }>("/api/areas");
+  const areasRequest = useAreas();
   const areas = areasRequest.data?.areas ?? [];
 
   function openCreateForm() {
@@ -62,38 +71,24 @@ export function CustomersView() {
   }
 
   function setPage(newPage: number) {
-    const params = new URLSearchParams(searchParams.toString());
-    params.set("page", String(newPage));
-    window.history.replaceState(null, "", `?${params.toString()}`);
+    setFilters({ page: newPage });
   }
 
   function setAreaId(newAreaId: string) {
-    const params = new URLSearchParams(searchParams.toString());
-    params.set("areaId", newAreaId);
-    params.set("page", "1");
-    window.history.replaceState(null, "", `?${params.toString()}`);
+    setFilters({ areaId: newAreaId, page: 1 });
   }
 
   useEffect(() => {
     if (draft === null) return;
 
-    const timer = setTimeout(() => {
-      const params = new URLSearchParams(searchParams.toString());
-      params.set("q", draft);
-      params.set("page", "1");
-      window.history.replaceState(null, "", `?${params.toString()}`);
-    }, 300);
+    const timer = setTimeout(() => setFilters({ q: draft, page: 1 }), 300);
 
     return () => clearTimeout(timer);
-  }, [draft, searchParams]);
+  }, [draft, setFilters]);
 
   useEffect(() => {
-    if (!isPastLastPage) return;
-
-    const params = new URLSearchParams(searchParams.toString());
-    params.set("page", String(lastPage));
-    window.history.replaceState(null, "", `?${params.toString()}`);
-  }, [isPastLastPage, lastPage, searchParams]);
+    if (isPastLastPage) setFilters({ page: lastPage });
+  }, [isPastLastPage, lastPage, setFilters]);
 
   let content = (
     <CustomersTable
@@ -104,7 +99,7 @@ export function CustomersView() {
   );
   if (isLoading || isPastLastPage || (isUpdating && customers.length === 0)) {
     content = <TableSkeleton label="Loading customers" />;
-  } else if (error) {
+  } else if (error && !data) {
     content = <ErrorState title="Customers didn't load" onRetry={reload} />;
   } else if (customers.length === 0) {
     content =
@@ -172,7 +167,7 @@ export function CustomersView() {
         >
           {content}
         </div>
-        {!error && total > 0 && (
+        {total > 0 && (
           <Pagination
             page={page}
             pageSize={PAGE_SIZE}
@@ -189,7 +184,7 @@ export function CustomersView() {
         onSaved={() => {
           setIsFormOpen(false);
           if (!editingCustomer) setPage(1);
-          reload();
+          queryClient.invalidateQueries();
           toast.success(
             editingCustomer ? "Customer updated" : "Customer added",
           );
@@ -202,7 +197,7 @@ export function CustomersView() {
         onDeleted={() => {
           if (customers.length === 1 && page > 1) setPage(page - 1);
           setDeletingCustomer(null);
-          reload();
+          queryClient.invalidateQueries();
         }}
       />
     </>

@@ -2,10 +2,9 @@
 
 import { useSearchParams } from "next/navigation";
 import { TableSkeleton } from "@/components/table-skeleton";
-import { useApi } from "@/hooks/use-api";
-import type { Area } from "@/types/area";
-import type { Customer } from "@/types/customer";
 import { ShipmentForm } from "./shipment-form";
+import { useAreas } from "@/hooks/use-areas";
+import { useCustomer } from "@/hooks/use-customers";
 
 export function NewShipmentView() {
   const customerId = useSearchParams().get("customerId");
@@ -15,11 +14,9 @@ export function NewShipmentView() {
 }
 
 function CustomerShipmentForm({ customerId }: { customerId: string }) {
-  const { data, error } = useApi<{ customer: Customer }>(
-    `/api/customers/${encodeURIComponent(customerId)}`,
-  );
-  const areasRequest = useApi<{ areas: Area[] }>("/api/areas");
+  const { data, error } = useCustomer(customerId);
 
+  const areasRequest = useAreas();
   if (error || areasRequest.error) return <ShipmentForm />;
   if (!data || !areasRequest.data) {
     return <TableSkeleton label="Loading customer" />;

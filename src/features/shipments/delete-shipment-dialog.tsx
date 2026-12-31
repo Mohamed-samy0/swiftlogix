@@ -12,6 +12,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import { useQueryClient } from "@tanstack/react-query";
 
 type DeleteShipmentDialogProps = {
   shipment: ShipmentDetails;
@@ -25,6 +26,7 @@ export function DeleteShipmentDialog({
   onOpenChange,
 }: DeleteShipmentDialogProps) {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const [isDeleting, setIsDeleting] = useState(false);
 
   async function deleteShipment() {
@@ -32,10 +34,12 @@ export function DeleteShipmentDialog({
     try {
       await apiFetch(`/api/shipments/${shipment.id}`, { method: "DELETE" });
       toast.success(`Shipment ${shipment.trackingNumber} deleted`);
+      queryClient.invalidateQueries({ refetchType: "none" });
       router.push("/shipments");
     } catch (error) {
       if (error instanceof ApiError && error.status === 409) {
         toast.error(error.message);
+        queryClient.invalidateQueries();
         router.push(`/shipments/${shipment.id}`);
       } else {
         toast.error("Couldn't delete the shipment. Try again.");

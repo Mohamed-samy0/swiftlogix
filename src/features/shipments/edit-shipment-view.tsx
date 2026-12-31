@@ -5,22 +5,20 @@ import { useParams } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
 import { ErrorState } from "@/components/error-state";
 import { TableSkeleton } from "@/components/table-skeleton";
-import { useApi } from "@/hooks/use-api";
-import type { ShipmentDetails } from "@/types/shipment";
 import { ApiError } from "@/lib/api/client";
 import { EmptyState } from "@/components/empty-state";
 import { Button } from "@/components/ui/button";
 import { ShipmentForm } from "./shipment-form";
 import { useState } from "react";
 import { DeleteShipmentDialog } from "./delete-shipment-dialog";
+import { useShipmentToEdit } from "@/hooks/use-shipments";
 
 export function EditShipmentView() {
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
 
   const { id } = useParams<{ id: string }>();
-  const { data, error, reload } = useApi<{ shipment: ShipmentDetails }>(
-    `/api/shipments/${id}`,
-  );
+  const { data, error, refetch: reload } = useShipmentToEdit(id);
+
   const shipment = data?.shipment;
   if (error instanceof ApiError && error.status === 404) {
     return (
@@ -38,7 +36,7 @@ export function EditShipmentView() {
       />
     );
   }
-  if (error) {
+  if (error && !data) {
     return <ErrorState title="Shipment didn't load" onRetry={reload} />;
   }
   if (!shipment) return <TableSkeleton label="Loading shipment" />;

@@ -6,7 +6,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { shipmentSchema, type ShipmentInput } from "@/lib/schemas/shipment";
 import { Button } from "@/components/ui/button";
 import { ParcelFields } from "./parcel-fields";
-import { useApi } from "@/hooks/use-api";
 import type { Area } from "@/types/area";
 import type { Customer, PickedCustomer } from "@/types/customer";
 import { CustomerFields } from "./customer-fields";
@@ -19,6 +18,8 @@ import { ErrorState } from "@/components/error-state";
 import { useState } from "react";
 import type { ShipmentDetails } from "@/types/shipment";
 import { TableSkeleton } from "@/components/table-skeleton";
+import { useAreas } from "@/hooks/use-areas";
+import { useQueryClient } from "@tanstack/react-query";
 
 type ShipmentFormProps = {
   shipment?: ShipmentDetails;
@@ -53,12 +54,13 @@ export function ShipmentForm({
   });
 
   const router = useRouter();
+  const queryClient = useQueryClient();
 
   const [customer, setCustomer] = useState<PickedCustomer | null>(
     shipment?.customer ?? startCustomer ?? null,
   );
 
-  const areasRequest = useApi<{ areas: Area[] }>("/api/areas");
+  const areasRequest = useAreas();
   const areas = areasRequest.data?.areas ?? [];
 
   const areaId = useWatch({ control, name: "areaId" });
@@ -98,6 +100,7 @@ export function ShipmentForm({
           body: JSON.stringify(values),
         });
         toast.success("Shipment updated");
+        queryClient.invalidateQueries();
         router.push(`/shipments/${shipment.id}`);
       } else {
         const data = await apiFetch<{ shipment: { id: number } }>(
@@ -105,11 +108,13 @@ export function ShipmentForm({
           { method: "POST", body: JSON.stringify(values) },
         );
         toast.success("Shipment created");
+        queryClient.invalidateQueries();
         router.replace(`/shipments/${data.shipment.id}`);
       }
     } catch (error) {
       if (shipment && error instanceof ApiError && error.status === 409) {
         toast.error(error.message);
+        queryClient.invalidateQueries();
         router.push(`/shipments/${shipment.id}`);
         return;
       }
@@ -134,12 +139,12 @@ export function ShipmentForm({
     }
   }
 
-  if (areasRequest.error) {
+  if (areasRequest.error && !areasRequest.data) {
     return (
       <ErrorState
         title="Areas didn't load"
         onRetry={() => {
-          areasRequest.reload();
+          areasRequest.refetch();
         }}
       />
     );

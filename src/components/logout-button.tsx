@@ -5,16 +5,19 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { LogOut } from "lucide-react";
 import { Spinner } from "./ui/spinner";
+import { useQueryClient } from "@tanstack/react-query";
 
 export function LogoutButton() {
   const { logout } = useAuth();
   const router = useRouter();
+  const queryClient = useQueryClient();
   const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   async function handleLogout() {
     setIsLoggingOut(true);
     try {
       await logout();
+      queryClient.clear();
       router.replace("/login");
     } finally {
       setIsLoggingOut(false);

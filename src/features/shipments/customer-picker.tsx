@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import type { Customer, PickedCustomer } from "@/types/customer";
-import { useApi } from "@/hooks/use-api";
 import { formatPhone } from "@/lib/format";
 import {
   Command,
@@ -14,6 +13,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import { useCustomers } from "@/hooks/use-customers";
 
 type CustomerPickerProps = {
   customer: PickedCustomer | null;
@@ -38,9 +38,7 @@ export function CustomerPicker({
   }, [text]);
 
   const query = new URLSearchParams({ search, pageSize: "20" });
-  const request = useApi<{ items: Customer[]; total: number }>(
-    `/api/customers?${query}`,
-  );
+  const request = useCustomers(query);
 
   const customers = request.data?.items ?? [];
   const hasMore = (request.data?.total ?? 0) > customers.length;
@@ -49,8 +47,9 @@ export function CustomerPicker({
   const highlightedId = isActiveShown ? activeId : String(customers[0]?.id);
 
   let message = null;
-  if (request.error) message = "Customers didn't load. Try another search.";
-  else if (request.isLoading) message = "Loading customers...";
+  if (request.error && !request.data)
+    message = "Customers didn't load. Try another search.";
+  else if (request.isPending) message = "Loading customers...";
   else if (customers.length === 0) message = "No customers found";
 
   return (

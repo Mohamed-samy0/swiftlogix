@@ -11,6 +11,7 @@ A logistics management system for a delivery company: customers, areas, shipment
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)
 ![Prisma](https://img.shields.io/badge/Prisma_7-2D3748?logo=prisma&logoColor=white)
+![TanStack Query](https://img.shields.io/badge/TanStack_Query_5-FF4154?logo=reactquery&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS_4-06B6D4?logo=tailwindcss&logoColor=white)
 
 ![A shipment in transit with its route, details and payments](docs/screenshots/shipment-details.png)
@@ -100,7 +101,9 @@ Staff sign in, register customers, and create shipments for them. Each shipment 
 | Two payments at the same moment add up to more than the price | The shipment row is locked while a payment is saved, so the second one sees the new balance and is refused |
 | Money rounding errors | Amounts are stored and added as `Decimal`, never as floating point numbers |
 | The list getting slow as data grows | Pages are cut in the database, with indexes on the filtered columns |
-| Private data leaking | The password hash never leaves the server, and every private endpoint checks the session |
+| Every page asking the server for data another page already had | Replies are cached and shared between pages, and every change marks them as old. The same ten page visits went from 21 requests to 11 |
+| An edit form that opens with old data | The form skips the cache and loads the latest shipment each time it opens |
+| Private data leaking | The password hash never leaves the server, every private endpoint checks the session, and logging out clears the data kept in the browser |
 | Someone guessing passwords | Wrong tries are counted in the database per email and IP address, and the login is locked after 5 |
 
 ## Tech stack
@@ -108,6 +111,7 @@ Staff sign in, register customers, and create shipments for them. Each shipment 
 | Part | Tools |
 | --- | --- |
 | Frontend | Next.js (App Router), React, Tailwind CSS, shadcn/ui |
+| Data in the browser | TanStack Query for the server data, nuqs for the filters in the URL |
 | Forms and validation | React Hook Form and zod, with the same schemas on both sides |
 | Backend | Next.js Route Handlers, Prisma |
 | Database | PostgreSQL on Neon |
@@ -210,6 +214,7 @@ node --env-file=.env.live.local node_modules/prisma/build/index.js migrate deplo
 - There is one kind of user. No sign-up, roles or password reset.
 - Logging out removes the cookie, but a copied token keeps working until it expires, after 1 day at most.
 - A wrong payment can be deleted, but there are no refunds.
+- There are no live updates. A change made by someone else shows up the next time a page loads its data, up to a minute later.
 - The page tests are manual. Only the logic and the API are tested automatically.
 
 ## Project structure
@@ -223,7 +228,7 @@ src/
   components/    Shared UI parts
   services/      Business rules and database queries
   lib/           Helpers, zod schemas and unit tests
-  hooks/         Shared React hooks
+  hooks/         Hooks that load data from the API, one file per module
   types/         Shared TypeScript types
 ```
 
@@ -240,7 +245,7 @@ A request goes through three layers: the **route** checks the session and the in
 | M4 Master data | C9–C10 |
 | M5 Operations | C11–C12 |
 | M6 Reports | C13 |
-| M7 Polish and release | C14–C16 |
+| M7 Polish and release | C14–C17 |
 
 Progress is tracked in the [milestones](https://github.com/Mohamed-samy0/swiftlogix/milestones), and the full task list is in [docs/guide.md](docs/guide.md). How I work: [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md).
 

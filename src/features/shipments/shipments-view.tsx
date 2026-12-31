@@ -1,31 +1,25 @@
 "use client";
 
 import Link from "next/link";
-import type { ShipmentListItem } from "@/types/shipment";
-import { useApi } from "@/hooks/use-api";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/empty-state";
 import { ErrorState } from "@/components/error-state";
 import { TableSkeleton } from "@/components/table-skeleton";
 import { ShipmentsTable } from "./shipments-table";
 import { ShipmentsFilters } from "./shipments-filters";
-import { useSearchParams } from "next/navigation";
-import { parsePage } from "@/lib/parse-page";
 import { Pagination } from "@/components/pagination";
 import { cn } from "@/lib/utils";
 import { useEffect } from "react";
 import { getDayStart } from "@/lib/day-start";
+import { useShipments } from "@/hooks/use-shipments";
+import { useQueryStates } from "nuqs";
+import { shipmentFilters } from "@/lib/url-filters";
 
 const PAGE_SIZE = 8;
 
 export function ShipmentsView() {
-  const searchParams = useSearchParams();
-  const page = parsePage(searchParams.get("page"));
-  const status = searchParams.get("status") ?? "";
-  const areaId = searchParams.get("areaId") ?? "";
-  const from = searchParams.get("from") ?? "";
-  const to = searchParams.get("to") ?? "";
-  const debouncedSearch = searchParams.get("q") ?? "";
+  const [{ q: debouncedSearch, status, areaId, from, to, page }, setFilters] =
+    useQueryStates(shipmentFilters);
 
   const query = new URLSearchParams({
     search: debouncedSearch,
@@ -37,10 +31,14 @@ export function ShipmentsView() {
     pageSize: String(PAGE_SIZE),
   });
 
-  const { data, error, isLoading, reload, isUpdating } = useApi<{
-    items: ShipmentListItem[];
-    total: number;
-  }>(`/api/shipments?${query}`);
+  const {
+    data,
+    error,
+    isPending: isLoading,
+    isPlaceholderData: isUpdating,
+    refetch: reload,
+  } = useShipments(query);
+
   const shipments = data?.items ?? [];
   const total = data?.total ?? 0;
   const lastPage = Math.max(1, Math.ceil(total / PAGE_SIZE));
@@ -48,24 +46,18 @@ export function ShipmentsView() {
   const hasFilters = !!(debouncedSearch || status || areaId || from || to);
 
   function setPage(newPage: number) {
-    const params = new URLSearchParams(searchParams.toString());
-    params.set("page", String(newPage));
-    window.history.replaceState(null, "", `?${params.toString()}`);
+    setFilters({ page: newPage });
   }
 
   useEffect(() => {
-    if (!isPastLastPage) return;
-
-    const params = new URLSearchParams(searchParams.toString());
-    params.set("page", String(lastPage));
-    window.history.replaceState(null, "", `?${params.toString()}`);
-  }, [isPastLastPage, lastPage, searchParams]);
+    if (isPastLastPage) setFilters({ page: lastPage });
+  }, [isPastLastPage, lastPage, setFilters]);
 
   let content = <ShipmentsTable shipments={shipments} />;
 
   if (isLoading || isPastLastPage || (isUpdating && shipments.length === 0)) {
     content = <TableSkeleton label="Loading shipments" />;
-  } else if (error) {
+  } else if (error && !data) {
     content = <ErrorState title="Shipments didn't load" onRetry={reload} />;
   } else if (shipments.length === 0 && hasFilters) {
     content = (
@@ -100,7 +92,7 @@ export function ShipmentsView() {
       >
         {content}
       </div>
-      {!error && total > 0 && (
+      {total > 0 && (
         <Pagination
           page={page}
           pageSize={PAGE_SIZE}

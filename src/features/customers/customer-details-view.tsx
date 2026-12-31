@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { ApiError } from "@/lib/api/client";
-import type { CustomerDetails } from "@/types/customer";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/empty-state";
 import { ErrorState } from "@/components/error-state";
@@ -16,20 +15,20 @@ import { CustomerContactCard } from "./customer-contact-card";
 import { CustomerStats } from "./customer-stats";
 import { CustomerShipmentsTable } from "./customer-shipments-table";
 import { CustomerFormDialog } from "./customer-form-dialog";
-import type { Area } from "@/types/area";
 import { toast } from "sonner";
 import { DeleteCustomerDialog } from "./delete-customer-dialog";
-import { useApi } from "@/hooks/use-api";
+import { useAreas } from "@/hooks/use-areas";
+import { useCustomer } from "@/hooks/use-customers";
+import { useQueryClient } from "@tanstack/react-query";
 
 export function CustomerDetailsView() {
   const { id } = useParams<{ id: string }>();
 
-  const { data, error, reload } = useApi<{ customer: CustomerDetails }>(
-    `/api/customers/${id}`,
-  );
+  const { data, error, refetch: reload } = useCustomer(id);
+  const queryClient = useQueryClient();
 
   const customer = data?.customer;
-  const areasRequest = useApi<{ areas: Area[] }>("/api/areas");
+  const areasRequest = useAreas();
   const areas = areasRequest.data?.areas ?? [];
 
   const [isFormOpen, setIsFormOpen] = useState(false);
@@ -52,7 +51,7 @@ export function CustomerDetailsView() {
       />
     );
   }
-  if (error) {
+  if (error && !data) {
     return <ErrorState title="Customer didn't load" onRetry={reload} />;
   }
   if (!customer) return <TableSkeleton label="Loading customer" />;
@@ -120,7 +119,7 @@ export function CustomerDetailsView() {
         areas={areas}
         onSaved={() => {
           setIsFormOpen(false);
-          reload();
+          queryClient.invalidateQueries();
           toast.success("Customer updated");
         }}
       />
@@ -129,6 +128,7 @@ export function CustomerDetailsView() {
         onClose={() => setIsDeleteOpen(false)}
         onDeleted={() => {
           setIsDeleteOpen(false);
+          queryClient.invalidateQueries({ refetchType: "none" });
           router.replace("/customers");
         }}
       />
