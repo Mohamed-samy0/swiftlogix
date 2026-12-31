@@ -1,7 +1,8 @@
-import { useSearchParams } from "next/navigation";
 import { DateRangeFilter } from "@/components/date-range-filter";
 import { METHOD_LABELS, PAYMENT_METHODS } from "@/lib/constants";
 import { cn } from "@/lib/utils";
+import { useQueryStates } from "nuqs";
+import { paymentFilters } from "@/lib/url-filters";
 
 const OPTIONS = [
   { value: "", label: "All methods" },
@@ -9,19 +10,7 @@ const OPTIONS = [
 ];
 
 export function PaymentsFilters() {
-  const searchParams = useSearchParams();
-  const method = searchParams.get("method") ?? "";
-  const from = searchParams.get("from") ?? "";
-  const to = searchParams.get("to") ?? "";
-
-  function setFilters(filters: Record<string, string>) {
-    const params = new URLSearchParams(searchParams.toString());
-    for (const [name, value] of Object.entries(filters)) {
-      params.set(name, value);
-    }
-    params.set("page", "1");
-    window.history.replaceState(null, "", `?${params.toString()}`);
-  }
+  const [{ method, from, to }, setFilters] = useQueryStates(paymentFilters);
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 border-b p-4">
@@ -35,7 +24,7 @@ export function PaymentsFilters() {
             key={option.value}
             type="button"
             aria-pressed={method === option.value}
-            onClick={() => setFilters({ method: option.value })}
+            onClick={() => setFilters({ method: option.value, page: 1 })}
             className={cn(
               "h-9 cursor-pointer rounded-[9px] px-3.5 text-sm font-semibold",
               method === option.value
@@ -50,7 +39,9 @@ export function PaymentsFilters() {
       <DateRangeFilter
         from={from}
         to={to}
-        onChange={(newFrom, newTo) => setFilters({ from: newFrom, to: newTo })}
+        onChange={(newFrom, newTo) =>
+          setFilters({ from: newFrom, to: newTo, page: 1 })
+        }
       />
     </div>
   );
